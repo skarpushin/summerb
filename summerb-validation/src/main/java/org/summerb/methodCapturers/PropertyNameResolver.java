@@ -15,8 +15,6 @@
  ******************************************************************************/
 package org.summerb.methodCapturers;
 
-import java.util.function.Function;
-
 /**
  * Impl of this interface will be capable of the obtaining method name from method reference for
  * some <b>particular</b> POJO. If you need to obtain field names from different POJO classes, then
@@ -30,8 +28,10 @@ import java.util.function.Function;
 public interface PropertyNameResolver<T> {
 
   /**
-   * @param methodReference method reference, i.e. SomePojo::getName
+   * @param methodReference method reference, i.e. SomePojo::getName. NOTE: it must be either a
+   *     method reference or a serializable lambda -- arbitrary lambdas which can't be introspected
+   *     will be rejected with {@link IllegalArgumentException}
    * @return name of the method which is used for method reference
    */
-  String resolve(Function<T, ?> methodReference);
+  String resolve(SerializableFunction<T, ?> methodReference);
 }

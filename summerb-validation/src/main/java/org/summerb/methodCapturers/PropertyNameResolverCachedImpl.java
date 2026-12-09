@@ -19,7 +19,6 @@ import com.google.common.base.Preconditions;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
-import java.util.function.Function;
 
 /**
  * Cached impl of {@link PropertyNameResolver}
@@ -32,7 +31,7 @@ import java.util.function.Function;
 public class PropertyNameResolverCachedImpl<T> implements PropertyNameResolver<T> {
   protected final PropertyNameResolver<T> actual;
 
-  protected LoadingCache<Function<?, ?>, String> cache;
+  protected LoadingCache<SerializableFunction<?, ?>, String> cache;
 
   public PropertyNameResolverCachedImpl(PropertyNameResolver<T> actual) {
     Preconditions.checkArgument(actual != null, "actual required");
@@ -40,17 +39,17 @@ public class PropertyNameResolverCachedImpl<T> implements PropertyNameResolver<T
     cache = CacheBuilder.newBuilder().build(loader);
   }
 
-  protected CacheLoader<Function<?, ?>, String> loader =
+  protected CacheLoader<SerializableFunction<?, ?>, String> loader =
       new CacheLoader<>() {
         @SuppressWarnings("unchecked")
         @Override
-        public String load(Function<?, ?> key) {
-          return actual.resolve((Function<T, ?>) key);
+        public String load(SerializableFunction<?, ?> key) {
+          return actual.resolve((SerializableFunction<T, ?>) key);
         }
       };
 
   @Override
-  public String resolve(Function<T, ?> methodReference) {
+  public String resolve(SerializableFunction<T, ?> methodReference) {
     return cache.getUnchecked(methodReference);
   }
 }

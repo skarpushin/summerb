@@ -17,8 +17,6 @@ package org.summerb.validation;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.summerb.methodCapturers.MethodCapturerProxyClassFactory;
-import org.summerb.methodCapturers.MethodCapturerProxyClassFactoryImpl;
 import org.summerb.methodCapturers.PropertyNameResolverFactory;
 import org.summerb.methodCapturers.PropertyNameResolverFactoryImpl;
 import org.summerb.validation.jakarta.JakartaAnnotationsProcessorsRegistry;
@@ -38,14 +36,6 @@ import org.summerb.validation.jakarta.JakartaValidatorImpl;
 public class ValidationContextConfig {
 
   @Bean
-  MethodCapturerProxyClassFactory methodCapturerProxyClassFactory() {
-    // NOTE: Pitest will incorrectly report that this is not properly covered. But if you replace
-    // return value with null tests will fail. I guess this is because this is Spring Config that is
-    // not being mutated properly by pitest
-    return new MethodCapturerProxyClassFactoryImpl();
-  }
-
-  @Bean
   JakartaAnnotationsProcessorsRegistry jakartaAnnotationsProcessorsRegistry() {
     return new JakartaAnnotationsProcessorsRegistryPackageScanImpl();
   }
@@ -63,9 +53,8 @@ public class ValidationContextConfig {
   }
 
   @Bean
-  PropertyNameResolverFactory propertyNameResolverFactory(
-      MethodCapturerProxyClassFactory methodCapturerProxyClassFactory) {
-    return new PropertyNameResolverFactoryImpl(methodCapturerProxyClassFactory);
+  PropertyNameResolverFactory propertyNameResolverFactory() {
+    return new PropertyNameResolverFactoryImpl();
   }
 
   @Bean

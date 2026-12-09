@@ -26,14 +26,13 @@ import org.summerb.easycrud.sql_builder.SqlBuilder;
 import org.summerb.easycrud.sql_builder.impl.FieldsEnlisterCachingImpl;
 import org.summerb.easycrud.sql_builder.impl.FieldsEnlisterImpl;
 import org.summerb.easycrud.sql_builder.impl.ParamIdxIncrementer;
-import org.summerb.methodCapturers.MethodCapturerProxyClassFactoryImpl;
 import org.summerb.methodCapturers.PropertyNameResolverFactoryImpl;
 
 @ExtendWith(MockitoExtension.class)
 public class SqlBuilderMySqlImplTest {
 
   private final PropertyNameResolverFactoryImpl propertyNameResolverFactory =
-      new PropertyNameResolverFactoryImpl(new MethodCapturerProxyClassFactoryImpl());
+      new PropertyNameResolverFactoryImpl();
 
   private QuerySpecificsResolver querySpecificsResolver;
 

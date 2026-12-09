@@ -15,35 +15,25 @@
  ******************************************************************************/
 package org.summerb.methodCapturers;
 
-import com.google.common.base.Preconditions;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 
 public class PropertyNameResolverFactoryImpl implements PropertyNameResolverFactory {
-  protected MethodCapturerProxyClassFactory methodCapturerProxyClassFactory;
   protected LoadingCache<Class<?>, PropertyNameResolver<?>> propertyNameObtainers;
   protected CacheLoader<Class<?>, PropertyNameResolver<?>> loader;
 
-  public PropertyNameResolverFactoryImpl(
-      MethodCapturerProxyClassFactory methodCapturerProxyClassFactory) {
-    Preconditions.checkArgument(
-        methodCapturerProxyClassFactory != null, "methodCapturerProxyClassFactory required");
-    this.methodCapturerProxyClassFactory = methodCapturerProxyClassFactory;
-
-    loader = buildLoader(methodCapturerProxyClassFactory);
+  public PropertyNameResolverFactoryImpl() {
+    loader = buildLoader();
     propertyNameObtainers = CacheBuilder.newBuilder().build(loader);
   }
 
-  protected CacheLoader<Class<?>, PropertyNameResolver<?>> buildLoader(
-      MethodCapturerProxyClassFactory methodCapturerProxyClassFactory) {
+  protected CacheLoader<Class<?>, PropertyNameResolver<?>> buildLoader() {
     return new CacheLoader<>() {
       @SuppressWarnings({"unchecked", "rawtypes"})
       @Override
       public PropertyNameResolver<?> load(Class<?> rowClass) {
-        return new PropertyNameResolverCachedImpl(
-            new PropertyNameResolverImpl(
-                () -> methodCapturerProxyClassFactory.buildProxyFor(rowClass)));
+        return new PropertyNameResolverCachedImpl(new PropertyNameResolverImpl<>());
       }
     };
   }

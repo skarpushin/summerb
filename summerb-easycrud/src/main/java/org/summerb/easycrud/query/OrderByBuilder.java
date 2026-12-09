@@ -1,23 +1,24 @@
 package org.summerb.easycrud.query;
 
-import java.util.function.Function;
 import org.summerb.methodCapturers.PropertyNameResolver;
+import org.summerb.methodCapturers.SerializableFunction;
 
 public class OrderByBuilder<TRow> {
   protected PropertyNameResolver<TRow> propertyNameResolver;
-  protected Function<TRow, ?> getter;
+  protected SerializableFunction<TRow, ?> getter;
   protected String fieldName;
 
   /** Originating query */
   protected Query<?, ?> query;
 
-  public OrderByBuilder(PropertyNameResolver<TRow> propertyNameResolver, Function<TRow, ?> getter) {
+  public OrderByBuilder(
+      PropertyNameResolver<TRow> propertyNameResolver, SerializableFunction<TRow, ?> getter) {
     this(propertyNameResolver, getter, null);
   }
 
   public OrderByBuilder(
       PropertyNameResolver<TRow> propertyNameResolver,
-      Function<TRow, ?> getter,
+      SerializableFunction<TRow, ?> getter,
       Query<?, ?> query) {
     this.propertyNameResolver = propertyNameResolver;
     this.getter = getter;

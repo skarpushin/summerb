@@ -51,6 +51,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 import org.summerb.methodCapturers.PropertyNameResolver;
+import org.summerb.methodCapturers.SerializableFunction;
 import org.summerb.utils.clock.ClockResolver;
 import org.summerb.utils.clock.ClockResolverImpl;
 import org.summerb.validation.errors.LengthMustBeBetween;
@@ -104,7 +105,7 @@ import org.summerb.validation.jakarta.JakartaValidator;
  *       ValidationContextFactory#buildFor(Object)}
  *   <li>(optional, if combining with Jakarta annotations) call {@link #processJakartaValidations()}
  *       - all jakarta annotations on bean properties will be processed
- *   <li>Call validation methods, i.e. {@link #hasText(Function)}, etc...
+ *   <li>Call validation methods, i.e. {@link #hasText(SerializableFunction)}, etc...
  *   <li>Call {@link #throwIfHasErrors()} to throw {@link ValidationException} in case there were
  *       any errors
  * </ol>
@@ -113,8 +114,8 @@ import org.summerb.validation.jakarta.JakartaValidator;
  * instances of (or subclasses) {@link ValidationError}
  *
  * <p>In case you're validating Objects tree (hence the necessity to validate aggregated object(s))
- * there are convenient methods {@link #validateObject(Function, ObjectValidator)} and {@link
- * #validateCollection(Function, ObjectValidator)}
+ * there are convenient methods {@link #validateObject(SerializableFunction, ObjectValidator)} and
+ * {@link #validateCollection(SerializableFunction, ObjectValidator)}
  *
  * <p>NOTE: validation methods which check if value adheres to some condition automatically assume
  * field is not null so it can actually be compared to boundary value/conditions. In case you want
@@ -194,8 +195,8 @@ public class ValidationContext<T> {
    * @param jakartaValidator optional -- validator that is capable of processing jakarta validations
    *     annotations. I.e. {@link NotEmpty} and others in same package
    * @param validationContextFactory optional -- needed only if you're going to validate aggregated
-   *     objects via {@link #validateCollection(Function, ObjectValidator)} or {@link
-   *     #validateObject(Function, ObjectValidator)}
+   *     objects via {@link #validateCollection(SerializableFunction, ObjectValidator)} or {@link
+   *     #validateObject(SerializableFunction, ObjectValidator)}
    */
   public ValidationContext(
       T bean,
@@ -219,8 +220,8 @@ public class ValidationContext<T> {
    * @param jakartaValidator optional -- validator that is capable of processing jakarta validations
    *     annotations. I.e. {@link NotEmpty} and others in same package
    * @param validationContextFactory optional -- needed only if you're going to validate aggregated
-   *     objects via {@link #validateCollection(Function, ObjectValidator)} or {@link
-   *     #validateObject(Function, ObjectValidator)}
+   *     objects via {@link #validateCollection(SerializableFunction, ObjectValidator)} or {@link
+   *     #validateObject(SerializableFunction, ObjectValidator)}
    */
   public ValidationContext(
       JakartaValidator jakartaValidator, ValidationContextFactory validationContextFactory) {
@@ -304,7 +305,7 @@ public class ValidationContext<T> {
    * @param getter method reference used to obtain property name for which to find errors
    * @return list of errors for specified field, maybe empty, never null
    */
-  public List<ValidationError> findErrorsForField(Function<T, Object> getter) {
+  public List<ValidationError> findErrorsForField(SerializableFunction<T, Object> getter) {
     return ValidationErrorsUtils.findErrorsForField(getPropertyName(getter), errors);
   }
 
@@ -322,7 +323,7 @@ public class ValidationContext<T> {
    * @param getter method reference used to obtain property name for which to find such error
    * @return instance of found error, or null if not found
    */
-  public <E> E findErrorOfTypeForField(Class<E> clazz, Function<T, Object> getter) {
+  public <E> E findErrorOfTypeForField(Class<E> clazz, SerializableFunction<T, Object> getter) {
     return ValidationErrorsUtils.findErrorOfTypeForField(clazz, getPropertyName(getter), errors);
   }
 
@@ -343,7 +344,8 @@ public class ValidationContext<T> {
    * @param errorMessageCode error message code
    * @param args optional - message code arguments
    */
-  public void add(Function<T, ?> fieldNameGetter, String errorMessageCode, Object... args) {
+  public void add(
+      SerializableFunction<T, ?> fieldNameGetter, String errorMessageCode, Object... args) {
     add(new ValidationError(getPropertyName(fieldNameGetter), errorMessageCode, args));
   }
 
@@ -375,13 +377,13 @@ public class ValidationContext<T> {
     }
   }
 
-  public String getPropertyName(Function<T, ?> getter) {
+  public String getPropertyName(SerializableFunction<T, ?> getter) {
     Preconditions.checkState(propertyNameResolver != null, "propertyNameResolver is not provided");
     Preconditions.checkArgument(getter != null, "getPropertyName: getter required");
     return propertyNameResolver.resolve(getter);
   }
 
-  protected <V> V getValue(Function<T, V> getter) {
+  protected <V> V getValue(SerializableFunction<T, V> getter) {
     Preconditions.checkState(bean != null, "bean is required for this method to work");
     Preconditions.checkArgument(getter != null, "getter required");
     return getter.apply(bean);
@@ -396,7 +398,7 @@ public class ValidationContext<T> {
    * @return ValidationErrors if errors found, or null if no errors
    */
   public <V> ValidationErrors validateObject(
-      Function<T, V> aggregatedObjectGetter, ObjectValidator<V> objectValidator) {
+      SerializableFunction<T, V> aggregatedObjectGetter, ObjectValidator<V> objectValidator) {
     return validateObject(
         getValue(aggregatedObjectGetter), objectValidator, getPropertyName(aggregatedObjectGetter));
   }
@@ -432,7 +434,8 @@ public class ValidationContext<T> {
    * @return {@link ValidationErrors} or null if no list
    */
   public <V> ValidationErrors validateCollection(
-      Function<T, List<V>> aggregatedObjectsGetter, ObjectValidator<V> objectValidator) {
+      SerializableFunction<T, List<V>> aggregatedObjectsGetter,
+      ObjectValidator<V> objectValidator) {
     return validateCollection(
         getValue(aggregatedObjectsGetter),
         objectValidator,
@@ -471,7 +474,7 @@ public class ValidationContext<T> {
     return null;
   }
 
-  public boolean isNull(Function<T, Object> getter) {
+  public boolean isNull(SerializableFunction<T, Object> getter) {
     return isNull(getValue(getter), () -> getPropertyName(getter));
   }
 
@@ -488,7 +491,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public boolean notNull(Function<T, Object> getter) {
+  public boolean notNull(SerializableFunction<T, Object> getter) {
     return notNull(getValue(getter), () -> getPropertyName(getter));
   }
 
@@ -505,7 +508,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public boolean isTrue(Function<T, Boolean> getter) {
+  public boolean isTrue(SerializableFunction<T, Boolean> getter) {
     return isTrue(getValue(getter), () -> getPropertyName(getter));
   }
 
@@ -522,7 +525,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public boolean isFalse(Function<T, Boolean> getter) {
+  public boolean isFalse(SerializableFunction<T, Boolean> getter) {
     return isFalse(getValue(getter), () -> getPropertyName(getter));
   }
 
@@ -539,7 +542,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public <V extends Comparable<V>> boolean eq(Function<T, V> getter, V value) {
+  public <V extends Comparable<V>> boolean eq(SerializableFunction<T, V> getter, V value) {
     return eq(getValue(getter), value, () -> getPropertyName(getter));
   }
 
@@ -557,7 +560,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public <V extends Comparable<V>> boolean ne(Function<T, V> getter, V value) {
+  public <V extends Comparable<V>> boolean ne(SerializableFunction<T, V> getter, V value) {
     return ne(getValue(getter), value, () -> getPropertyName(getter));
   }
 
@@ -575,7 +578,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public <V extends Comparable<V>> boolean less(Function<T, V> getter, V boundary) {
+  public <V extends Comparable<V>> boolean less(SerializableFunction<T, V> getter, V boundary) {
     return less(getValue(getter), boundary, () -> getPropertyName(getter));
   }
 
@@ -598,7 +601,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public <V extends Comparable<V>> boolean le(Function<T, V> getter, V boundary) {
+  public <V extends Comparable<V>> boolean le(SerializableFunction<T, V> getter, V boundary) {
     return le(getValue(getter), boundary, () -> getPropertyName(getter));
   }
 
@@ -620,7 +623,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public <V extends Comparable<V>> boolean greater(Function<T, V> getter, V boundary) {
+  public <V extends Comparable<V>> boolean greater(SerializableFunction<T, V> getter, V boundary) {
     return greater(getValue(getter), boundary, () -> getPropertyName(getter));
   }
 
@@ -643,7 +646,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public <V extends Comparable<V>> boolean ge(Function<T, V> getter, V boundary) {
+  public <V extends Comparable<V>> boolean ge(SerializableFunction<T, V> getter, V boundary) {
     return ge(getValue(getter), boundary, () -> getPropertyName(getter));
   }
 
@@ -665,7 +668,8 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public <V extends Comparable<V>> boolean in(Function<T, V> getter, Collection<V> values) {
+  public <V extends Comparable<V>> boolean in(
+      SerializableFunction<T, V> getter, Collection<V> values) {
     return in(getValue(getter), values, () -> getPropertyName(getter));
   }
 
@@ -686,7 +690,8 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public <V extends Comparable<V>> boolean notIn(Function<T, V> getter, Collection<V> values) {
+  public <V extends Comparable<V>> boolean notIn(
+      SerializableFunction<T, V> getter, Collection<V> values) {
     return notIn(getValue(getter), values, () -> getPropertyName(getter));
   }
 
@@ -709,7 +714,7 @@ public class ValidationContext<T> {
   }
 
   public <V extends Comparable<V>> boolean between(
-      Function<T, V> getter, V lowerBoundary, V upperBoundary) {
+      SerializableFunction<T, V> getter, V lowerBoundary, V upperBoundary) {
     return between(getValue(getter), lowerBoundary, upperBoundary, () -> getPropertyName(getter));
   }
 
@@ -743,7 +748,8 @@ public class ValidationContext<T> {
         "lowerBoundary must be less or equal to the upperBoundary");
   }
 
-  public <V extends Comparable<V>> boolean between(Function<T, V> getter, Range<V> range) {
+  public <V extends Comparable<V>> boolean between(
+      SerializableFunction<T, V> getter, Range<V> range) {
     return between(getValue(getter), range, () -> getPropertyName(getter));
   }
 
@@ -774,7 +780,7 @@ public class ValidationContext<T> {
   }
 
   public <V extends Comparable<V>> boolean notBetween(
-      Function<T, V> getter, V lowerBoundary, V upperBoundary) {
+      SerializableFunction<T, V> getter, V lowerBoundary, V upperBoundary) {
     return notBetween(
         getValue(getter), lowerBoundary, upperBoundary, () -> getPropertyName(getter));
   }
@@ -800,7 +806,8 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public <V extends Comparable<V>> boolean notBetween(Function<T, V> getter, Range<V> range) {
+  public <V extends Comparable<V>> boolean notBetween(
+      SerializableFunction<T, V> getter, Range<V> range) {
     return notBetween(getValue(getter), range, () -> getPropertyName(getter));
   }
 
@@ -825,7 +832,8 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public boolean lengthBetween(Function<T, String> getter, int lowerBoundary, int upperBoundary) {
+  public boolean lengthBetween(
+      SerializableFunction<T, String> getter, int lowerBoundary, int upperBoundary) {
     return lengthBetween(
         getValue(getter), lowerBoundary, upperBoundary, () -> getPropertyName(getter));
   }
@@ -855,7 +863,7 @@ public class ValidationContext<T> {
   }
 
   public boolean lengthNotBetween(
-      Function<T, String> getter, int lowerBoundary, int upperBoundary) {
+      SerializableFunction<T, String> getter, int lowerBoundary, int upperBoundary) {
     return lengthNotBetween(
         getValue(getter), lowerBoundary, upperBoundary, () -> getPropertyName(getter));
   }
@@ -878,7 +886,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public boolean contains(Function<T, String> getter, String subString) {
+  public boolean contains(SerializableFunction<T, String> getter, String subString) {
     return contains(getValue(getter), subString, () -> getPropertyName(getter));
   }
 
@@ -901,7 +909,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public boolean notContains(Function<T, String> getter, String subString) {
+  public boolean notContains(SerializableFunction<T, String> getter, String subString) {
     return notContains(getValue(getter), subString, () -> getPropertyName(getter));
   }
 
@@ -924,7 +932,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public boolean startsWith(Function<T, String> getter, String subString) {
+  public boolean startsWith(SerializableFunction<T, String> getter, String subString) {
     return startsWith(getValue(getter), subString, () -> getPropertyName(getter));
   }
 
@@ -947,7 +955,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public boolean notStartsWith(Function<T, String> getter, String subString) {
+  public boolean notStartsWith(SerializableFunction<T, String> getter, String subString) {
     return notStartsWith(getValue(getter), subString, () -> getPropertyName(getter));
   }
 
@@ -970,7 +978,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public boolean endsWith(Function<T, String> getter, String subString) {
+  public boolean endsWith(SerializableFunction<T, String> getter, String subString) {
     return endsWith(getValue(getter), subString, () -> getPropertyName(getter));
   }
 
@@ -993,7 +1001,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public boolean notEndsWith(Function<T, String> getter, String subString) {
+  public boolean notEndsWith(SerializableFunction<T, String> getter, String subString) {
     return notEndsWith(getValue(getter), subString, () -> getPropertyName(getter));
   }
 
@@ -1016,7 +1024,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public boolean hasText(Function<T, String> getter) {
+  public boolean hasText(SerializableFunction<T, String> getter) {
     return hasText(getValue(getter), () -> getPropertyName(getter));
   }
 
@@ -1033,7 +1041,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public boolean lengthLe(Function<T, String> getter, int boundary) {
+  public boolean lengthLe(SerializableFunction<T, String> getter, int boundary) {
     return lengthLe(getValue(getter), boundary, () -> getPropertyName(getter));
   }
 
@@ -1052,7 +1060,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public boolean lengthLess(Function<T, String> getter, int boundary) {
+  public boolean lengthLess(SerializableFunction<T, String> getter, int boundary) {
     return lengthLess(getValue(getter), boundary, () -> getPropertyName(getter));
   }
 
@@ -1071,7 +1079,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public boolean lengthGe(Function<T, String> getter, int boundary) {
+  public boolean lengthGe(SerializableFunction<T, String> getter, int boundary) {
     return lengthGe(getValue(getter), boundary, () -> getPropertyName(getter));
   }
 
@@ -1090,7 +1098,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public boolean lengthGreater(Function<T, String> getter, int boundary) {
+  public boolean lengthGreater(SerializableFunction<T, String> getter, int boundary) {
     return lengthGreater(getValue(getter), boundary, () -> getPropertyName(getter));
   }
 
@@ -1109,7 +1117,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public boolean empty(Function<T, Collection<?>> getter) {
+  public boolean empty(SerializableFunction<T, Collection<?>> getter) {
     return empty(getValue(getter), () -> getPropertyName(getter));
   }
 
@@ -1126,7 +1134,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public boolean notEmpty(Function<T, Collection<?>> getter) {
+  public boolean notEmpty(SerializableFunction<T, Collection<?>> getter) {
     return notEmpty(getValue(getter), () -> getPropertyName(getter));
   }
 
@@ -1143,7 +1151,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public boolean validEmail(Function<T, String> getter) {
+  public boolean validEmail(SerializableFunction<T, String> getter) {
     return validEmail(getValue(getter), () -> getPropertyName(getter));
   }
 
@@ -1204,7 +1212,7 @@ public class ValidationContext<T> {
    * @return true if value is valid, or false otherwise
    */
   public boolean matches(
-      Function<T, String> getter, Predicate<String> matcher, String messageCode) {
+      SerializableFunction<T, String> getter, Predicate<String> matcher, String messageCode) {
     return matches(getValue(getter), matcher, messageCode, () -> getPropertyName(getter));
   }
 
@@ -1231,7 +1239,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public <V extends Comparable<V>> boolean future(Function<T, V> getter) {
+  public <V extends Comparable<V>> boolean future(SerializableFunction<T, V> getter) {
     return future(getValue(getter), () -> getPropertyName(getter));
   }
 
@@ -1256,7 +1264,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public <V extends Comparable<V>> boolean futureOrPresent(Function<T, V> getter) {
+  public <V extends Comparable<V>> boolean futureOrPresent(SerializableFunction<T, V> getter) {
     return futureOrPresent(getValue(getter), () -> getPropertyName(getter));
   }
 
@@ -1281,7 +1289,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public <V extends Comparable<V>> boolean past(Function<T, V> getter) {
+  public <V extends Comparable<V>> boolean past(SerializableFunction<T, V> getter) {
     return past(getValue(getter), () -> getPropertyName(getter));
   }
 
@@ -1306,7 +1314,7 @@ public class ValidationContext<T> {
     return false;
   }
 
-  public <V extends Comparable<V>> boolean pastOrPresent(Function<T, V> getter) {
+  public <V extends Comparable<V>> boolean pastOrPresent(SerializableFunction<T, V> getter) {
     return pastOrPresent(getValue(getter), () -> getPropertyName(getter));
   }
 

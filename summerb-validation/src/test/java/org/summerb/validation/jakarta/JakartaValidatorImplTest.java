@@ -39,12 +39,10 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Function;
 import org.junit.jupiter.api.Test;
-import org.summerb.methodCapturers.MethodCapturerProxyClassFactory;
-import org.summerb.methodCapturers.MethodCapturerProxyClassFactoryImpl;
 import org.summerb.methodCapturers.PropertyNameResolverFactory;
 import org.summerb.methodCapturers.PropertyNameResolverFactoryImpl;
+import org.summerb.methodCapturers.SerializableFunction;
 import org.summerb.utils.ThrowingRunnable;
 import org.summerb.utils.clock.ClockResolverImpl;
 import org.summerb.validation.ValidationContext;
@@ -91,11 +89,7 @@ public class JakartaValidatorImplTest {
 
   private static final Long L1 = 1L;
 
-  MethodCapturerProxyClassFactory methodCapturerProxyClassFactory =
-      new MethodCapturerProxyClassFactoryImpl();
-
-  PropertyNameResolverFactory propertyNameResolverFactory =
-      new PropertyNameResolverFactoryImpl(methodCapturerProxyClassFactory);
+  PropertyNameResolverFactory propertyNameResolverFactory = new PropertyNameResolverFactoryImpl();
 
   JakartaAnnotationsProcessorsRegistry jakartaAnnotationsProcessorsRegistry =
       new JakartaAnnotationsProcessorsRegistryPackageScanImpl();
@@ -129,7 +123,7 @@ public class JakartaValidatorImplTest {
 
     JakartaValidatorImpl f = new JakartaValidatorImpl(jakartaValidationBeanProcessor);
 
-    var ctx = validationContextFactory.buildFor(p);
+    ValidationContext<JakartaFullBean> ctx = validationContextFactory.buildFor(p);
     ctx.setClockResolver(new ClockResolverImpl(now));
 
     f.findValidationErrors(null, ctx);
@@ -142,7 +136,7 @@ public class JakartaValidatorImplTest {
     Clock now = Clock.fixed(Clock.systemUTC().instant(), Clock.systemUTC().getZone());
     JakartaFullBean p = buildValidPojo(now);
 
-    var ctx = validationContextFactory.buildFor(p);
+    ValidationContext<JakartaFullBean> ctx = validationContextFactory.buildFor(p);
     ctx.setClockResolver(new ClockResolverImpl(now));
 
     ctx.processJakartaValidations();
@@ -258,7 +252,7 @@ public class JakartaValidatorImplTest {
 
     p.setNotNullString("asd");
 
-    var ctx = validationContextFactory.buildFor(p);
+    ValidationContext<JakartaFullBean> ctx = validationContextFactory.buildFor(p);
     ctx.processJakartaValidations();
     assertEquals(0, ctx.getErrors().size());
   }
@@ -342,7 +336,7 @@ public class JakartaValidatorImplTest {
     p.setPastYear(Year.now(now));
     p.setPastOrPresentYear(Year.now(future));
 
-    var ctx = validationContextFactory.buildFor(p);
+    ValidationContext<JakartaFullBean> ctx = validationContextFactory.buildFor(p);
     ctx.setClockResolver(new ClockResolverImpl(now));
     ctx.processJakartaValidations();
 
@@ -442,7 +436,7 @@ public class JakartaValidatorImplTest {
   protected <T extends ValidationError> void assertVe(
       ValidationContext<JakartaFullBean> ctx,
       Class<T> veClass,
-      Function<JakartaFullBean, Object> getter,
+      SerializableFunction<JakartaFullBean, Object> getter,
       Object... args) {
     T ve = ctx.findErrorOfTypeForField(veClass, getter);
     assertNotNull(ve, veClass.getCanonicalName() + " not found");
@@ -469,7 +463,7 @@ public class JakartaValidatorImplTest {
     p.setSizeAboveMaxString("1234567890");
     p.setSizeBelowMinString("1");
 
-    var ctx = validationContextFactory.buildFor(p);
+    ValidationContext<JakartaEdgeBean> ctx = validationContextFactory.buildFor(p);
     ctx.processJakartaValidations();
 
     assertNotNull(
@@ -505,7 +499,7 @@ public class JakartaValidatorImplTest {
 
   @Test
   void test_processors_expectIaeForAbstractImpl() {
-    var c = JakartaFullBean.class;
+    Class<JakartaFullBean> c = JakartaFullBean.class;
 
     assertIaeMessage(
         "annotation required", () -> new EmailProcessor(null, "a").validate("a", null));
@@ -519,8 +513,8 @@ public class JakartaValidatorImplTest {
 
   @Test
   void test_processors_expectIaeOnInvalidValueType() {
-    var c = JakartaFullBean.class;
-    var v = new ValidationContext<>();
+    Class<JakartaFullBean> c = JakartaFullBean.class;
+    ValidationContext<Object> v = new ValidationContext<>();
 
     assertIae(
         () -> new EmailProcessor(annotation(c, "emailString", Email.class), "a").validate(L1, v));
@@ -589,7 +583,7 @@ public class JakartaValidatorImplTest {
 
   @Test
   void test_processors_expectIaeOnNullValidationContext() {
-    var c = JakartaFullBean.class;
+    Class<JakartaFullBean> c = JakartaFullBean.class;
 
     assertCtxRequired(
         () ->

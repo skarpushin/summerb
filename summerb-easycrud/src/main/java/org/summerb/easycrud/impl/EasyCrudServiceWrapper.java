@@ -17,7 +17,6 @@ package org.summerb.easycrud.impl;
 
 import com.google.common.base.Preconditions;
 import java.util.List;
-import java.util.function.Function;
 import org.summerb.easycrud.EasyCrudService;
 import org.summerb.easycrud.exceptions.EasyCrudExceptionStrategy;
 import org.summerb.easycrud.exceptions.EntityNotFoundException;
@@ -28,6 +27,7 @@ import org.summerb.easycrud.query.Query;
 import org.summerb.easycrud.row.HasId;
 import org.summerb.easycrud.wireTaps.EasyCrudWireTap;
 import org.summerb.methodCapturers.PropertyNameResolver;
+import org.summerb.methodCapturers.SerializableFunction;
 import org.summerb.security.api.exceptions.NotAuthorizedException;
 import org.summerb.utils.easycrud.api.dto.PagerParams;
 import org.summerb.utils.easycrud.api.dto.PaginatedList;
@@ -182,12 +182,12 @@ public class EasyCrudServiceWrapper<
   }
 
   @Override
-  public String name(Function<TRow, ?> getter) {
+  public String name(SerializableFunction<TRow, ?> getter) {
     return actual.name(getter);
   }
 
   @Override
-  public OrderByBuilder<TRow> orderBy(Function<TRow, ?> getter) {
+  public OrderByBuilder<TRow> orderBy(SerializableFunction<TRow, ?> getter) {
     return actual.orderBy(getter);
   }
 

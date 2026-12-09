@@ -36,6 +36,7 @@ import org.summerb.easycrud.tools.EasyCrudDtoUtils;
 import org.summerb.easycrud.wireTaps.EasyCrudWireTap;
 import org.summerb.i18n.HasMessageCode;
 import org.summerb.methodCapturers.PropertyNameResolver;
+import org.summerb.methodCapturers.SerializableFunction;
 import org.summerb.security.api.exceptions.NotAuthorizedException;
 import org.summerb.validation.ValidationException;
 
@@ -98,7 +99,7 @@ public interface EasyCrudService<TId extends Comparable<TId>, TRow extends HasId
    * @param getter to obtain field name from
    * @return field name
    */
-  String name(Function<TRow, ?> getter);
+  String name(SerializableFunction<TRow, ?> getter);
 
   /**
    * A short convenience method for building {@link OrderBy} instance without having to deal with
@@ -106,14 +107,14 @@ public interface EasyCrudService<TId extends Comparable<TId>, TRow extends HasId
    *
    * <p>NOTE: This is intended for simple queries only (as opposed to {@link JoinQuery}). When
    * building the latter, use respective methods from {@link Query} which participate in {@link
-   * JoinQuery}. I.e.: {@link Query#orderBy(Function)}
+   * JoinQuery}. I.e.: {@link Query#orderBy(SerializableFunction)}
    *
    * @param getter to get field name from
    * @return instance of {@link OrderByBuilder}, just call one of its methods {@link
    *     OrderByBuilder#asc()} or {@link OrderByBuilder#desc()} to needed instance of {@link
    *     OrderBy}
    */
-  OrderByBuilder<TRow> orderBy(Function<TRow, ?> getter);
+  OrderByBuilder<TRow> orderBy(SerializableFunction<TRow, ?> getter);
 
   /**
    * Parse {@link OrderBy} array from semi-colon separated values, i.e.

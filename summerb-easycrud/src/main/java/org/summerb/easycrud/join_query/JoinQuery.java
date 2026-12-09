@@ -1,11 +1,11 @@
 package org.summerb.easycrud.join_query;
 
 import java.util.List;
-import java.util.function.Function;
 import org.summerb.easycrud.join_query.impl.JoinQueryElement;
 import org.summerb.easycrud.query.OrderBy;
 import org.summerb.easycrud.query.Query;
 import org.summerb.easycrud.row.HasId;
+import org.summerb.methodCapturers.SerializableFunction;
 
 /**
  * Builds SQL JOIN queries by combining multiple {@link Query} instances (each representing a query
@@ -36,7 +36,8 @@ public interface JoinQuery<TId extends Comparable<TId>, TRow extends HasId<TId>>
    */
   <TAddedId extends Comparable<TAddedId>, TAddedRow extends HasId<TAddedId>>
       JoinQuery<TId, TRow> join(
-          Query<TAddedId, TAddedRow> addedQuery, Function<TRow, TAddedId> idOfAddedTableGetter);
+          Query<TAddedId, TAddedRow> addedQuery,
+          SerializableFunction<TRow, TAddedId> idOfAddedTableGetter);
 
   /**
    * Adds an INNER JOIN between a table that is already part of this JoinQuery (an existing one) and
@@ -60,7 +61,7 @@ public interface JoinQuery<TId extends Comparable<TId>, TRow extends HasId<TId>>
       JoinQuery<TId, TRow> join(
           Query<TExistingId, TExistingRow> existingQuery,
           Query<TAddedId, TAddedRow> addedQuery,
-          Function<TExistingRow, TAddedId> idOfAddedTableGetter);
+          SerializableFunction<TExistingRow, TAddedId> idOfAddedTableGetter);
 
   /**
    * Adds an INNER JOIN where the target table foreign key references PK on the primary table.
@@ -68,7 +69,7 @@ public interface JoinQuery<TId extends Comparable<TId>, TRow extends HasId<TId>>
    * <p>WARNING: this might lead to a cartesian product if you're adding a table for one-to-many
    * reference, meaning rows will be duplicated. In such case consider turning on deduplication mode
    * via invoking {@link #deduplicate()} method. Also consider using {@link #exists(Query,
-   * Function)} instead.
+   * SerializableFunction)} instead.
    *
    * <p>Think of calling this method as if adding the following JOIN clause (pseudocode):
    *
@@ -82,7 +83,8 @@ public interface JoinQuery<TId extends Comparable<TId>, TRow extends HasId<TId>>
    */
   <TAddedId extends Comparable<TAddedId>, TAddedRow extends HasId<TAddedId>>
       JoinQuery<TId, TRow> joinBack(
-          Query<TAddedId, TAddedRow> addedQuery, Function<TAddedRow, TId> idOfPrimaryTableGetter);
+          Query<TAddedId, TAddedRow> addedQuery,
+          SerializableFunction<TAddedRow, TId> idOfPrimaryTableGetter);
 
   /**
    * Adds an INNER JOIN between a table that is already part of this JoinQuery (existing) and
@@ -91,7 +93,7 @@ public interface JoinQuery<TId extends Comparable<TId>, TRow extends HasId<TId>>
    * <p>WARNING: this might lead to a cartesian product if you're adding a table for one-to-many
    * reference, meaning rows will be duplicated. In such a case consider turning on deduplication
    * mode via invoking {@link #deduplicate()} method. Also consider using {@link #exists(Query,
-   * Function)} instead.
+   * SerializableFunction)} instead.
    *
    * <p>Think of calling this method as if adding the following JOIN clause (pseudocode):
    *
@@ -111,7 +113,7 @@ public interface JoinQuery<TId extends Comparable<TId>, TRow extends HasId<TId>>
       JoinQuery<TId, TRow> joinBack(
           Query<TExistingId, TExistingRow> existingQuery,
           Query<TAddedId, TAddedRow> addedQuery,
-          Function<TAddedRow, TExistingId> idOfExistingTableGetter);
+          SerializableFunction<TAddedRow, TExistingId> idOfExistingTableGetter);
 
   /**
    * Adds a LEFT JOIN to match primary table FK to joined table PK.
@@ -134,7 +136,8 @@ public interface JoinQuery<TId extends Comparable<TId>, TRow extends HasId<TId>>
    */
   <TAddedId extends Comparable<TAddedId>, TAddedRow extends HasId<TAddedId>>
       JoinQuery<TId, TRow> leftJoin(
-          Query<TAddedId, TAddedRow> addedQuery, Function<TRow, TAddedId> idOfAddedTableGetter);
+          Query<TAddedId, TAddedRow> addedQuery,
+          SerializableFunction<TRow, TAddedId> idOfAddedTableGetter);
 
   /**
    * Adds a LEFT JOIN between a table that is already mentioned (existing) in this JoinQuery and
@@ -164,7 +167,7 @@ public interface JoinQuery<TId extends Comparable<TId>, TRow extends HasId<TId>>
       JoinQuery<TId, TRow> leftJoin(
           Query<TExistingId, TExistingRow> existingQuery,
           Query<TAddedId, TAddedRow> addedQuery,
-          Function<TExistingRow, TAddedId> idOfAddedTableGetter);
+          SerializableFunction<TExistingRow, TAddedId> idOfAddedTableGetter);
 
   /**
    * Adds a LEFT JOIN to match joined table FK to primary table PK.
@@ -176,7 +179,7 @@ public interface JoinQuery<TId extends Comparable<TId>, TRow extends HasId<TId>>
    * <p>WARNING: this might lead to a cartesian product if you're adding a table for one-to-many
    * reference, meaning rows will be duplicated. In such case consider turning on deduplication mode
    * via invoking {@link #deduplicate()} method. Also consider using {@link #exists(Query,
-   * Function)} instead.
+   * SerializableFunction)} instead.
    *
    * <p>Think of calling this method as if adding the following JOIN clause (pseudocode):
    *
@@ -193,7 +196,8 @@ public interface JoinQuery<TId extends Comparable<TId>, TRow extends HasId<TId>>
    */
   <TAddedId extends Comparable<TAddedId>, TAddedRow extends HasId<TAddedId>>
       JoinQuery<TId, TRow> leftJoinBack(
-          Query<TAddedId, TAddedRow> addedQuery, Function<TAddedRow, TId> idOfPrimaryTableGetter);
+          Query<TAddedId, TAddedRow> addedQuery,
+          SerializableFunction<TAddedRow, TId> idOfPrimaryTableGetter);
 
   /**
    * Adds NOT EXISTS to the WHERE clause to make sure there are no records exist in the added table
@@ -221,7 +225,8 @@ public interface JoinQuery<TId extends Comparable<TId>, TRow extends HasId<TId>>
    */
   <TAddedId extends Comparable<TAddedId>, TAddedRow extends HasId<TAddedId>>
       JoinQuery<TId, TRow> notExists(
-          Query<TAddedId, TAddedRow> addedQuery, Function<TAddedRow, TId> idOfPrimaryTableGetter);
+          Query<TAddedId, TAddedRow> addedQuery,
+          SerializableFunction<TAddedRow, TId> idOfPrimaryTableGetter);
 
   /**
    * Adds NOT EXISTS to the WHERE clause to make sure there are no records exist in the ADDED table
@@ -254,7 +259,7 @@ public interface JoinQuery<TId extends Comparable<TId>, TRow extends HasId<TId>>
       JoinQuery<TId, TRow> notExists(
           Query<ExistingId, ExistingRow> existingJoinQuery,
           Query<TAddedId, TAddedRow> addedQuery,
-          Function<TAddedRow, ExistingId> idOfSecondaryTableGetter);
+          SerializableFunction<TAddedRow, ExistingId> idOfSecondaryTableGetter);
 
   /**
    * Adds EXISTS to the WHERE clause to filter by data in the added table that refers to the primary
@@ -284,7 +289,8 @@ public interface JoinQuery<TId extends Comparable<TId>, TRow extends HasId<TId>>
    */
   <TAddedId extends Comparable<TAddedId>, TAddedRow extends HasId<TAddedId>>
       JoinQuery<TId, TRow> exists(
-          Query<TAddedId, TAddedRow> addedQuery, Function<TAddedRow, TId> idOfPrimaryTableGetter);
+          Query<TAddedId, TAddedRow> addedQuery,
+          SerializableFunction<TAddedRow, TId> idOfPrimaryTableGetter);
 
   /**
    * Adds EXISTS to the WHERE clause to filter by data in the added table that refers to some table
@@ -320,7 +326,7 @@ public interface JoinQuery<TId extends Comparable<TId>, TRow extends HasId<TId>>
       JoinQuery<TId, TRow> exists(
           Query<TExistingId, TExistingRow> existingJoinQuery,
           Query<TAddedId, TAddedRow> addedQuery,
-          Function<TAddedRow, TExistingId> idOfSecondaryTableGetter);
+          SerializableFunction<TAddedRow, TExistingId> idOfSecondaryTableGetter);
 
   /**
    * When invoked, results will be deduplicated using a window function using ROW_NUMBER() over

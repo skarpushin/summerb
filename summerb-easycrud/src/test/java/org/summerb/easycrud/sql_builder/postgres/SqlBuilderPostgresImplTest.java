@@ -29,7 +29,6 @@ import org.summerb.easycrud.sql_builder.model.FromAndWhere;
 import org.summerb.easycrud.sql_builder.model.QueryData;
 import org.summerb.easycrud.sql_builder.mysql.OrderByToSqlMySqlImpl;
 import org.summerb.easycrud.sql_builder.mysql.QueryToSqlMySqlImpl;
-import org.summerb.methodCapturers.MethodCapturerProxyClassFactoryImpl;
 import org.summerb.methodCapturers.PropertyNameResolverFactoryImpl;
 import org.summerb.utils.easycrud.api.dto.PagerParams;
 
@@ -37,7 +36,7 @@ import org.summerb.utils.easycrud.api.dto.PagerParams;
 public class SqlBuilderPostgresImplTest {
 
   private final PropertyNameResolverFactoryImpl propertyNameResolverFactory =
-      new PropertyNameResolverFactoryImpl(new MethodCapturerProxyClassFactoryImpl());
+      new PropertyNameResolverFactoryImpl();
 
   private QuerySpecificsResolver querySpecificsResolver;
 

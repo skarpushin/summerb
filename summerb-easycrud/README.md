@@ -180,8 +180,9 @@ measurementService
 NOTES:
 1. We are using POJO field getters to identify field names — this helps a lot to use IDEs features to find usages of
    fields and also will be automatically renamed if you use IDE's Refactoring feature to rename field. Under the hood
-   this is implemented using some heavy-duty bytecode manipulation (ByteBuddy) because Java's reflection does not
-   support it.
+   the getter (method reference like `ProjectRow::getName`) is resolved to the field name by introspecting a
+   serializable lambda (JDK's `java.lang.invoke.SerializedLambda`), no bytecode manipulation is involved. NOTE: only
+   method references are supported — arbitrary lambda expressions can't be introspected and will be rejected.
 
 ## Executing simple Join Queries using Query DSL
 JoinQuery is a special type of query that allows to join multiple tables together. First, you need to create individual 

@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.Function;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.StringUtils;
@@ -24,6 +23,7 @@ import org.summerb.easycrud.query.OrderBy;
 import org.summerb.easycrud.query.Query;
 import org.summerb.easycrud.row.HasId;
 import org.summerb.easycrud.sql_builder.FieldsEnlister;
+import org.summerb.methodCapturers.SerializableFunction;
 
 /**
  * This class represents a simplistic join query: it allows joining several tables, apply filtering,
@@ -167,7 +167,8 @@ public class JoinQueryImpl<TId extends Comparable<TId>, TRow extends HasId<TId>>
   @Override
   public <TAddedId extends Comparable<TAddedId>, TAddedRow extends HasId<TAddedId>>
       JoinQuery<TId, TRow> join(
-          Query<TAddedId, TAddedRow> addedQuery, Function<TRow, TAddedId> idOfAddedTableGetter) {
+          Query<TAddedId, TAddedRow> addedQuery,
+          SerializableFunction<TRow, TAddedId> idOfAddedTableGetter) {
 
     addQuery(addedQuery, ConditionsLocation.WHERE, JoinDirection.FORWARD);
 
@@ -184,7 +185,8 @@ public class JoinQueryImpl<TId extends Comparable<TId>, TRow extends HasId<TId>>
   @Override
   public <TAddedId extends Comparable<TAddedId>, TAddedRow extends HasId<TAddedId>>
       JoinQuery<TId, TRow> joinBack(
-          Query<TAddedId, TAddedRow> addedQuery, Function<TAddedRow, TId> idOfPrimaryTableGetter) {
+          Query<TAddedId, TAddedRow> addedQuery,
+          SerializableFunction<TAddedRow, TId> idOfPrimaryTableGetter) {
 
     addQuery(addedQuery, ConditionsLocation.WHERE, JoinDirection.BACKWARD);
 
@@ -204,7 +206,7 @@ public class JoinQueryImpl<TId extends Comparable<TId>, TRow extends HasId<TId>>
       JoinQuery<TId, TRow> joinBack(
           Query<TExistingId, TExistingRow> existingQuery,
           Query<TAddedId, TAddedRow> addedQuery,
-          Function<TAddedRow, TExistingId> idOfExistingTableGetter) {
+          SerializableFunction<TAddedRow, TExistingId> idOfExistingTableGetter) {
 
     Preconditions.checkArgument(
         isJoined(existingQuery), "existingQuery must already be a part of JOIN sequence");
@@ -227,7 +229,7 @@ public class JoinQueryImpl<TId extends Comparable<TId>, TRow extends HasId<TId>>
       JoinQuery<TId, TRow> join(
           Query<TExistingId, TExistingRow> existingQuery,
           Query<TAddedId, TAddedRow> addedQuery,
-          Function<TExistingRow, TAddedId> idOfAddedTableGetter) {
+          SerializableFunction<TExistingRow, TAddedId> idOfAddedTableGetter) {
 
     Preconditions.checkArgument(
         isJoined(existingQuery), "existingQuery must already be a part of JOIN sequence");
@@ -244,7 +246,8 @@ public class JoinQueryImpl<TId extends Comparable<TId>, TRow extends HasId<TId>>
   @Override
   public <TAddedId extends Comparable<TAddedId>, TAddedRow extends HasId<TAddedId>>
       JoinQuery<TId, TRow> leftJoin(
-          Query<TAddedId, TAddedRow> addedQuery, Function<TRow, TAddedId> idOfAddedTableGetter) {
+          Query<TAddedId, TAddedRow> addedQuery,
+          SerializableFunction<TRow, TAddedId> idOfAddedTableGetter) {
 
     addQuery(addedQuery, ConditionsLocation.JOIN, JoinDirection.FORWARD);
 
@@ -261,7 +264,8 @@ public class JoinQueryImpl<TId extends Comparable<TId>, TRow extends HasId<TId>>
   @Override
   public <TAddedId extends Comparable<TAddedId>, TAddedRow extends HasId<TAddedId>>
       JoinQuery<TId, TRow> leftJoinBack(
-          Query<TAddedId, TAddedRow> addedQuery, Function<TAddedRow, TId> idOfPrimaryTableGetter) {
+          Query<TAddedId, TAddedRow> addedQuery,
+          SerializableFunction<TAddedRow, TId> idOfPrimaryTableGetter) {
 
     addQuery(addedQuery, ConditionsLocation.JOIN, JoinDirection.BACKWARD);
 
@@ -275,7 +279,8 @@ public class JoinQueryImpl<TId extends Comparable<TId>, TRow extends HasId<TId>>
   @Override
   public <TAddedId extends Comparable<TAddedId>, TAddedRow extends HasId<TAddedId>>
       JoinQuery<TId, TRow> notExists(
-          Query<TAddedId, TAddedRow> addedQuery, Function<TAddedRow, TId> idOfPrimaryTableGetter) {
+          Query<TAddedId, TAddedRow> addedQuery,
+          SerializableFunction<TAddedRow, TId> idOfPrimaryTableGetter) {
 
     addQuery(addedQuery, ConditionsLocation.WHERE_EXISTS, JoinDirection.BACKWARD);
 
@@ -298,7 +303,7 @@ public class JoinQueryImpl<TId extends Comparable<TId>, TRow extends HasId<TId>>
       JoinQuery<TId, TRow> notExists(
           Query<ExistingId, ExistingRow> existingJoinQuery,
           Query<TAddedId, TAddedRow> addedQuery,
-          Function<TAddedRow, ExistingId> idOfSecondaryTableGetter) {
+          SerializableFunction<TAddedRow, ExistingId> idOfSecondaryTableGetter) {
 
     Preconditions.checkArgument(
         isJoined(existingJoinQuery), "existingJoinQuery must already be a part of JOIN sequence");
@@ -318,7 +323,8 @@ public class JoinQueryImpl<TId extends Comparable<TId>, TRow extends HasId<TId>>
   @Override
   public <TAddedId extends Comparable<TAddedId>, TAddedRow extends HasId<TAddedId>>
       JoinQuery<TId, TRow> exists(
-          Query<TAddedId, TAddedRow> addedQuery, Function<TAddedRow, TId> idOfPrimaryTableGetter) {
+          Query<TAddedId, TAddedRow> addedQuery,
+          SerializableFunction<TAddedRow, TId> idOfPrimaryTableGetter) {
 
     addQuery(addedQuery, ConditionsLocation.WHERE_EXISTS, JoinDirection.BACKWARD);
 
@@ -341,7 +347,7 @@ public class JoinQueryImpl<TId extends Comparable<TId>, TRow extends HasId<TId>>
       JoinQuery<TId, TRow> exists(
           Query<TExistingId, TExistingRow> existingJoinQuery,
           Query<TAddedId, TAddedRow> addedQuery,
-          Function<TAddedRow, TExistingId> idOfSecondaryTableGetter) {
+          SerializableFunction<TAddedRow, TExistingId> idOfSecondaryTableGetter) {
 
     Preconditions.checkArgument(
         isJoined(existingJoinQuery), "existingJoinQuery must already be a part of JOIN sequence");
@@ -372,7 +378,7 @@ public class JoinQueryImpl<TId extends Comparable<TId>, TRow extends HasId<TId>>
       JoinQuery<TId, TRow> leftJoin(
           Query<TExistingId, TExistingRow> existingQuery,
           Query<TAddedId, TAddedRow> addedQuery,
-          Function<TExistingRow, TAddedId> idOfAddedTableGetter) {
+          SerializableFunction<TExistingRow, TAddedId> idOfAddedTableGetter) {
 
     Preconditions.checkArgument(
         isJoined(existingQuery), "existingQuery must already be a part of JOIN sequence");

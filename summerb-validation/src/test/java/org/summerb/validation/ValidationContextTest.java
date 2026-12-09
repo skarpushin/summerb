@@ -29,8 +29,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.summerb.methodCapturers.MethodCapturerProxyClassFactory;
-import org.summerb.methodCapturers.MethodCapturerProxyClassFactoryImpl;
 import org.summerb.methodCapturers.PropertyNameResolver;
 import org.summerb.methodCapturers.PropertyNameResolverFactory;
 import org.summerb.methodCapturers.PropertyNameResolverFactoryImpl;
@@ -77,18 +75,14 @@ import org.summerb.validation.testDtos.Dated;
 
 class ValidationContextTest {
 
-  MethodCapturerProxyClassFactory methodCapturerProxyClassFactory =
-      new MethodCapturerProxyClassFactoryImpl();
-
-  PropertyNameResolverFactory propertyNameResolverFactory =
-      new PropertyNameResolverFactoryImpl(methodCapturerProxyClassFactory);
+  PropertyNameResolverFactory propertyNameResolverFactory = new PropertyNameResolverFactoryImpl();
 
   ValidationContextFactory validationContextFactory =
       new ValidationContextFactoryImpl(propertyNameResolverFactory, null);
 
   @Test
   void test_Constructor_ExpectDefaultConstructorWorks() {
-    var f = new ValidationContext<>();
+    ValidationContext<Object> f = new ValidationContext<>();
     assertFalse(f.isHasErrors());
   }
 
@@ -110,20 +104,20 @@ class ValidationContextTest {
 
   @Test
   void test_processJakartaValidations_ExpectIse() {
-    var f = new ValidationContext<>();
+    ValidationContext<Object> f = new ValidationContext<>();
     assertThrows(IllegalStateException.class, f::processJakartaValidations);
   }
 
   @Test
   void test_IsHasErrors_ExpectTrue() {
-    var f = new ValidationContext<>();
+    ValidationContext<Object> f = new ValidationContext<>();
     f.add(new ValidationError("pn", "mc", "arg1", 3, "arg3"));
     assertTrue(f.isHasErrors());
   }
 
   @Test
   void test_GetErrors_ExpectFound() {
-    var f = new ValidationContext<>();
+    ValidationContext<Object> f = new ValidationContext<>();
     ValidationError error = new ValidationError("pn", "mc", "arg1", 3, "arg3");
     f.add(error);
     assertEquals(error, f.getErrors().get(0));
@@ -131,7 +125,7 @@ class ValidationContextTest {
 
   @Test
   void test_HasErrorOfType() {
-    var f = new ValidationContext<>();
+    ValidationContext<Object> f = new ValidationContext<>();
     f.add(new MustNotBeNull("pn"));
     assertTrue(f.hasErrorOfType(MustNotBeNull.class));
     assertFalse(f.hasErrorOfType(MustBeValidEmail.class));
@@ -139,7 +133,7 @@ class ValidationContextTest {
 
   @Test
   void test_FindErrorOfType() {
-    var f = new ValidationContext<>();
+    ValidationContext<Object> f = new ValidationContext<>();
     MustNotBeNull error = new MustNotBeNull("pn");
     f.add(error);
 
@@ -149,7 +143,7 @@ class ValidationContextTest {
 
   @Test
   void test_FindErrorsForField() {
-    var f = new ValidationContext<>();
+    ValidationContext<Object> f = new ValidationContext<>();
     MustNotBeNull f1e1 = new MustNotBeNull("pn1");
     f.add(f1e1);
     MustBeValidEmail f1e2 = new MustBeValidEmail("pn1");
@@ -169,7 +163,7 @@ class ValidationContextTest {
 
   @Test
   void test_FindErrorOfTypeForField() {
-    var f = new ValidationContext<>();
+    ValidationContext<Object> f = new ValidationContext<>();
     MustNotBeNull f1e1 = new MustNotBeNull("pn1");
     f.add(f1e1);
     MustBeValidEmail f1e2 = new MustBeValidEmail("pn1");
@@ -184,7 +178,7 @@ class ValidationContextTest {
   @SuppressWarnings("deprecation")
   @Test
   void test_Add_ExpectIaeOnInvalidError() {
-    var f = new ValidationContext<>();
+    ValidationContext<Object> f = new ValidationContext<>();
     assertThrows(IllegalArgumentException.class, () -> f.add(null));
 
     ValidationError ve1 = new ValidationError("asd", "asd");
@@ -211,7 +205,7 @@ class ValidationContextTest {
 
   @Test
   void test_Add_ExpectDuplicateErrorWillNotBeAdded() {
-    var f = new ValidationContext<>();
+    ValidationContext<Object> f = new ValidationContext<>();
     f.add(new ValidationError("pn", "mc"));
     f.add(new ValidationError("pn", "mc1"));
     f.add(new ValidationError("pn1", "mc"));
@@ -232,13 +226,13 @@ class ValidationContextTest {
 
   @Test
   void test_isAlreadyHasSameErrorForSameField_ExpectIaeOnInvalidInput() {
-    var f = new ValidationContext<>();
+    ValidationContext<Object> f = new ValidationContext<>();
     assertThrows(IllegalArgumentException.class, () -> f.isAlreadyHasSameErrorForSameField(null));
   }
 
   @Test
   void test_ThrowIfHasErrors() {
-    var f = new ValidationContext<>();
+    ValidationContext<Object> f = new ValidationContext<>();
     f.throwIfHasErrors();
     f.add(new MustNotBeNull("pn1"));
     assertThrows(ValidationException.class, f::throwIfHasErrors);
@@ -246,7 +240,7 @@ class ValidationContextTest {
 
   @Test
   void test_GetPropertyName_ExpectIaeOnInvalidInput() {
-    var f = new ValidationContext<ValidationErrors>();
+    ValidationContext<ValidationErrors> f = new ValidationContext<>();
     assertThrows(IllegalStateException.class, () -> f.getPropertyName(ValidationErrors::getList));
 
     ValidationContext<ValidationErrors> f2 =
@@ -273,7 +267,7 @@ class ValidationContextTest {
 
   @Test
   void test_GetValue_ExpectIaeOnInvalidInput() {
-    var f = new ValidationContext<ValidationError>();
+    ValidationContext<ValidationError> f = new ValidationContext<>();
     assertThrows(IllegalStateException.class, () -> f.getValue(ValidationError::getMessageCode));
 
     ValidationContext<ValidationError> f2 =
@@ -283,7 +277,8 @@ class ValidationContextTest {
 
   @Test
   void test_Null() {
-    var f = validationContextFactory.buildFor(new ValidationError("pn", "mc"));
+    ValidationContext<ValidationError> f =
+        validationContextFactory.buildFor(new ValidationError("pn", "mc"));
     assertTrue(f.isNull(ValidationError::getMessageArgs));
     assertTrue(f.notNull(ValidationError::getMessageCode));
     assertEquals(0, f.getErrors().size());
@@ -299,7 +294,7 @@ class ValidationContextTest {
   @Test
   void test_True() {
     Bean bean = new Bean();
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
     assertTrue(f.isFalse(Bean::isbValue1));
     assertFalse(f.isTrue(Bean::isbValue1));
     assertEquals(1, f.getErrors().size());
@@ -317,7 +312,7 @@ class ValidationContextTest {
   @Test
   void test_True_ExpectNullsWIllBeTreatedAsWrongValue() {
     Bean bean = new Bean();
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
     assertFalse(f.isTrue(Bean::getbValue2));
     assertEquals(1, f.getErrors().size());
     assertNotNull(f.findErrorOfTypeForField(MustBeTrue.class, Bean::getbValue2));
@@ -332,7 +327,8 @@ class ValidationContextTest {
 
   @Test
   void test_Eq() {
-    var f = validationContextFactory.buildFor(new ValidationError("pn", "mc"));
+    ValidationContext<ValidationError> f =
+        validationContextFactory.buildFor(new ValidationError("pn", "mc"));
     assertTrue(f.eq(ValidationError::getPropertyName, "pn"));
     assertTrue(f.ne(ValidationError::getPropertyName, "zz"));
 
@@ -353,7 +349,7 @@ class ValidationContextTest {
   void test_Less() {
     Bean bean = new Bean();
     bean.setiValue1(50);
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // invalid boundary
     assertThrows(IllegalArgumentException.class, () -> f.less(Bean::getiValue1, null));
@@ -380,7 +376,7 @@ class ValidationContextTest {
   void test_LessOrEqual() {
     Bean bean = new Bean();
     bean.setiValue1(50);
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // invalid boundary
     assertThrows(IllegalArgumentException.class, () -> f.le(Bean::getiValue1, null));
@@ -413,7 +409,7 @@ class ValidationContextTest {
   void test_Greter() {
     Bean bean = new Bean();
     bean.setiValue1(50);
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // invalid boundary
     assertThrows(IllegalArgumentException.class, () -> f.greater(Bean::getiValue1, null));
@@ -440,7 +436,7 @@ class ValidationContextTest {
   void test_GreaterOrEqual() {
     Bean bean = new Bean();
     bean.setiValue1(50);
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal boundary
     assertThrows(IllegalArgumentException.class, () -> f.ge(Bean::getiValue1, null));
@@ -474,7 +470,7 @@ class ValidationContextTest {
   void test_In() {
     Bean bean = new Bean();
     bean.setiValue1(50);
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal args
     assertThrows(IllegalArgumentException.class, () -> f.in(Bean::getiValue1, null));
@@ -495,7 +491,7 @@ class ValidationContextTest {
   void test_NotIn() {
     Bean bean = new Bean();
     bean.setiValue1(50);
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal args
     assertThrows(IllegalArgumentException.class, () -> f.notIn(Bean::getiValue1, null));
@@ -517,7 +513,7 @@ class ValidationContextTest {
   void test_Between() {
     Bean bean = new Bean();
     bean.setiValue1(50);
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal args
     assertThrows(IllegalArgumentException.class, () -> f.between(Bean::getiValue1, null, 100));
@@ -565,7 +561,7 @@ class ValidationContextTest {
   void test_NotBetween() {
     Bean bean = new Bean();
     bean.setiValue1(50);
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal args
     assertThrows(IllegalArgumentException.class, () -> f.notBetween(Bean::getiValue1, null, 100));
@@ -613,7 +609,7 @@ class ValidationContextTest {
   void test_BeBetweenRange() {
     Bean bean = new Bean();
     bean.setiValue1(50);
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal args
     assertThrows(IllegalArgumentException.class, () -> f.between(Bean::getiValue1, null));
@@ -684,7 +680,7 @@ class ValidationContextTest {
   void test_NotBeBetweenRange() {
     Bean bean = new Bean();
     bean.setiValue1(50);
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal args
     assertThrows(IllegalArgumentException.class, () -> f.notBetween(Bean::getiValue1, null));
@@ -740,7 +736,7 @@ class ValidationContextTest {
   void test_LengthMustBeBetween() {
     Bean bean = new Bean();
     bean.setString1("0123456789");
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal args
     assertThrows(IllegalArgumentException.class, () -> f.lengthBetween(Bean::getString2, -1, 100));
@@ -788,7 +784,7 @@ class ValidationContextTest {
   void test_LengthMustNotBeBetween() {
     Bean bean = new Bean();
     bean.setString1("0123456789");
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal args
     assertThrows(
@@ -837,7 +833,7 @@ class ValidationContextTest {
   void test_Contains() {
     Bean bean = new Bean();
     bean.setString1("ABCDefgh");
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal args
     assertThrows(IllegalArgumentException.class, () -> f.contains(Bean::getString1, null));
@@ -864,7 +860,7 @@ class ValidationContextTest {
   void test_NotContains() {
     Bean bean = new Bean();
     bean.setString1("ABCDefgh");
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal args
     assertThrows(IllegalArgumentException.class, () -> f.notContains(Bean::getString1, null));
@@ -892,7 +888,7 @@ class ValidationContextTest {
   void test_StartsWith() {
     Bean bean = new Bean();
     bean.setString1("ABCDefgh");
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal args
     assertThrows(IllegalArgumentException.class, () -> f.startsWith(Bean::getString1, null));
@@ -920,7 +916,7 @@ class ValidationContextTest {
   void test_NotStartsWith() {
     Bean bean = new Bean();
     bean.setString1("ABCDefgh");
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal args
     assertThrows(IllegalArgumentException.class, () -> f.notStartsWith(Bean::getString1, null));
@@ -947,7 +943,7 @@ class ValidationContextTest {
   void test_EndsWith() {
     Bean bean = new Bean();
     bean.setString1("ABCDefgh");
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal args
     assertThrows(IllegalArgumentException.class, () -> f.endsWith(Bean::getString1, null));
@@ -974,7 +970,7 @@ class ValidationContextTest {
   void test_NotEndsWith() {
     Bean bean = new Bean();
     bean.setString1("ABCDefgh");
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal args
     assertThrows(IllegalArgumentException.class, () -> f.notEndsWith(Bean::getString1, null));
@@ -1002,7 +998,7 @@ class ValidationContextTest {
   void test_HasText() {
     Bean bean = new Bean();
     bean.setString1("ABCDefgh");
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // valid cases
     assertTrue(f.hasText(Bean::getString1));
@@ -1032,7 +1028,7 @@ class ValidationContextTest {
   @Test
   void test_LengthLe() {
     Bean bean = new Bean();
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal args
     assertThrows(IllegalArgumentException.class, () -> f.lengthLe(Bean::getString1, -1));
@@ -1058,7 +1054,7 @@ class ValidationContextTest {
   @Test
   void test_LengthLess() {
     Bean bean = new Bean();
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal args
     assertThrows(IllegalArgumentException.class, () -> f.lengthLess(Bean::getString1, 0));
@@ -1082,7 +1078,7 @@ class ValidationContextTest {
   @Test
   void test_LengthGe() {
     Bean bean = new Bean();
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal args
     assertThrows(IllegalArgumentException.class, () -> f.lengthGe(Bean::getString1, -1));
@@ -1108,7 +1104,7 @@ class ValidationContextTest {
   @Test
   void test_LengthGreater() {
     Bean bean = new Bean();
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal args
     assertThrows(IllegalArgumentException.class, () -> f.lengthGreater(Bean::getString1, -1));
@@ -1138,7 +1134,7 @@ class ValidationContextTest {
   @Test
   void test_NotEmpty() {
     Bean bean = new Bean();
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // valid case
     bean.setList(List.of(123));
@@ -1162,7 +1158,7 @@ class ValidationContextTest {
   @Test
   void test_Empty() {
     Bean bean = new Bean();
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // valid case - null
     bean.setList(null);
@@ -1183,7 +1179,7 @@ class ValidationContextTest {
   @Test
   void test_Email() {
     Bean bean = new Bean();
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // valid
     bean.setString1("asd@asd.com");
@@ -1222,7 +1218,7 @@ class ValidationContextTest {
   @Test
   void test_ValidateAggregatedObject() {
     Beans beans = new Beans();
-    var f = validationContextFactory.buildFor(beans);
+    ValidationContext<Beans> f = validationContextFactory.buildFor(beans);
 
     // Illegal
     assertThrows(IllegalArgumentException.class, () -> f.validateObject(Beans::getBean1, null));
@@ -1251,7 +1247,7 @@ class ValidationContextTest {
   @Test
   void test_ValidateAggregatedObjects() {
     Beans beans = new Beans();
-    var f = validationContextFactory.buildFor(beans);
+    ValidationContext<Beans> f = validationContextFactory.buildFor(beans);
 
     // Illegal - no validator
     assertThrows(IllegalArgumentException.class, () -> f.validateCollection(Beans::getBeans, null));
@@ -1308,7 +1304,7 @@ class ValidationContextTest {
     Bean bean = new Bean();
     bean.setString2("2004");
 
-    var f = validationContextFactory.buildFor(bean);
+    ValidationContext<Bean> f = validationContextFactory.buildFor(bean);
 
     // illegal - matcher == null
     assertThrows(
@@ -1343,7 +1339,7 @@ class ValidationContextTest {
 
   @Test
   void test_ClockResolver() {
-    var f = validationContextFactory.buildFor(new Dated());
+    ValidationContext<Dated> f = validationContextFactory.buildFor(new Dated());
 
     assertThrows(IllegalArgumentException.class, () -> f.setClockResolver(null));
 
@@ -1357,7 +1353,7 @@ class ValidationContextTest {
     Clock pastClock = Clock.offset(Clock.systemUTC(), Duration.ofDays(-400));
     Dated r = buildNow(pastClock);
 
-    var f = validationContextFactory.buildFor(r);
+    ValidationContext<Dated> f = validationContextFactory.buildFor(r);
 
     // NOTE: In this test we tackle each temporal type just to make sure it will work
 
@@ -1427,7 +1423,7 @@ class ValidationContextTest {
     Clock pastClock = Clock.offset(Clock.systemUTC(), Duration.ofDays(400));
     Dated r = buildNow(pastClock);
 
-    var f = validationContextFactory.buildFor(r);
+    ValidationContext<Dated> f = validationContextFactory.buildFor(r);
 
     assertFalse(f.past(Dated::getValueDate));
     assertFalse(f.pastOrPresent(Dated::getValueCalendar));
@@ -1444,7 +1440,7 @@ class ValidationContextTest {
     Clock clock = Clock.fixed(Clock.systemUTC().instant(), ZoneId.systemDefault());
     Dated r = buildNow(clock);
 
-    var f = validationContextFactory.buildFor(r);
+    ValidationContext<Dated> f = validationContextFactory.buildFor(r);
     f.setClockResolver(new ClockResolverImpl(clock));
 
     assertFalse(f.past(Dated::getValueDate));
@@ -1459,7 +1455,7 @@ class ValidationContextTest {
 
   @Test
   void test_Temporals_Nulls() {
-    var f = validationContextFactory.buildFor(new Dated());
+    ValidationContext<Dated> f = validationContextFactory.buildFor(new Dated());
 
     assertFalse(f.past(Dated::getValueDate));
     assertFalse(f.pastOrPresent(Dated::getValueCalendar));
@@ -1496,7 +1492,7 @@ class ValidationContextTest {
 
   @Test
   void test_buildTemporalBoundaryMatchingTypeOfValidationSubject() {
-    var f = validationContextFactory.buildFor(new Dated());
+    ValidationContext<Dated> f = validationContextFactory.buildFor(new Dated());
 
     assertThrows(
         IllegalArgumentException.class,

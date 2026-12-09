@@ -15,20 +15,19 @@
  ******************************************************************************/
 package org.summerb.methodCapturers;
 
-import java.lang.reflect.Method;
+import java.io.Serializable;
+import java.util.function.Function;
 
 /**
- * Impl of this interface supposed to be able to build Proxies which is both: extends provided POJO
- * class and {@link MethodCapturer} interface
+ * A {@link Function} which is also {@link Serializable}. Passing method references and lambdas as
+ * this type makes the compiler generate them in a way which allows to introspect which method they
+ * are referring to via {@code writeReplace()} -- see {@link PropertyNameResolverImpl}
+ *
+ * <p>NOTE: This type is supposed to be used ONLY for "capturing" method references like {@code
+ * SomePojo::getName}. It is NOT supposed to be used for arbitrary functions
  *
  * @author Sergey Karpushin
+ * @param <T> the type of the input to the function
+ * @param <R> the type of the result of the function
  */
-public interface MethodCapturerProxyClassFactory {
-
-  /**
-   * @param clazz POJO/Bean class for which we want to be able to capture names of invoked methods
-   * @return new instance of MethodCapturer for given clazz -use it to obtain names (actually whole
-   *     {@link Method} instances) of invoked methods
-   */
-  MethodCapturer buildProxyFor(Class<?> clazz);
-}
+public interface SerializableFunction<T, R> extends Function<T, R>, Serializable {}

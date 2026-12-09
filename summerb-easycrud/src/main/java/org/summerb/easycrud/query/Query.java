@@ -26,6 +26,7 @@ import org.summerb.easycrud.query.restrictions.base.Restriction;
 import org.summerb.easycrud.row.HasId;
 import org.summerb.easycrud.scaffold.SqlQuery;
 import org.summerb.easycrud.tools.EasyCrudDtoUtils;
+import org.summerb.methodCapturers.SerializableFunction;
 import org.summerb.utils.easycrud.api.dto.PagerParams;
 import org.summerb.utils.easycrud.api.dto.PaginatedList;
 
@@ -35,8 +36,9 @@ import org.summerb.utils.easycrud.api.dto.PaginatedList;
  * consider other options, i.e. use {@link SqlQuery}. But usually Query will provide sufficient
  * facilities for querying rows.
  *
- * <p>It provides you with ability to specify field names two ways: (a) Method references (it uses
- * ByteBuddy under the hood to extract field names) and (b) using string literals.
+ * <p>It provides you with ability to specify field names two ways: (a) Method references like
+ * {@code SomePojo::getName} which are resolved via introspection of serializable lambdas (no
+ * bytecode manipulation involved) and (b) using string literals.
  *
  * <p>It is not recommended to specify field names as string literals because then you loose all
  * power of static code analysis, compiler defense against typos and IDE features like call
@@ -166,7 +168,7 @@ public class Query<TId extends Comparable<TId>, TRow extends HasId<TId>> {
     return this;
   }
 
-  public void add(Function<TRow, ?> getter, Restriction restriction) {
+  public void add(SerializableFunction<TRow, ?> getter, Restriction restriction) {
     String fieldName = name(getter);
     add(fieldName, restriction);
   }
@@ -203,68 +205,74 @@ public class Query<TId extends Comparable<TId>, TRow extends HasId<TId>> {
    * @param getter to obtain name from
    * @return field name
    */
-  public String name(Function<TRow, ?> getter) {
+  public String name(SerializableFunction<TRow, ?> getter) {
     return service.name(getter);
   }
 
-  public Query<TId, TRow> isNull(Function<TRow, ?> getter) {
+  public Query<TId, TRow> isNull(SerializableFunction<TRow, ?> getter) {
     isNull(name(getter));
     return this;
   }
 
-  public Query<TId, TRow> isNotNull(Function<TRow, ?> getter) {
+  public Query<TId, TRow> isNotNull(SerializableFunction<TRow, ?> getter) {
     isNotNull(name(getter));
     return this;
   }
 
-  public Query<TId, TRow> isTrue(Function<TRow, Boolean> getter) {
+  public Query<TId, TRow> isTrue(SerializableFunction<TRow, Boolean> getter) {
     isTrue(name(getter));
     return this;
   }
 
-  public Query<TId, TRow> isFalse(Function<TRow, Boolean> getter) {
+  public Query<TId, TRow> isFalse(SerializableFunction<TRow, Boolean> getter) {
     isFalse(name(getter));
     return this;
   }
 
-  public <T extends Comparable<T>> Query<TId, TRow> eq(Function<TRow, T> getter, T value) {
+  public <T extends Comparable<T>> Query<TId, TRow> eq(
+      SerializableFunction<TRow, T> getter, T value) {
     eq(name(getter), value);
     return this;
   }
 
-  public <T extends Comparable<T>> Query<TId, TRow> ne(Function<TRow, T> getter, T value) {
+  public <T extends Comparable<T>> Query<TId, TRow> ne(
+      SerializableFunction<TRow, T> getter, T value) {
     ne(name(getter), value);
     return this;
   }
 
-  public <T extends Comparable<T>> Query<TId, TRow> less(Function<TRow, T> getter, T value) {
+  public <T extends Comparable<T>> Query<TId, TRow> less(
+      SerializableFunction<TRow, T> getter, T value) {
     less(name(getter), value);
     return this;
   }
 
-  public <T extends Comparable<T>> Query<TId, TRow> le(Function<TRow, T> getter, T value) {
+  public <T extends Comparable<T>> Query<TId, TRow> le(
+      SerializableFunction<TRow, T> getter, T value) {
     le(name(getter), value);
     return this;
   }
 
-  public <T extends Comparable<T>> Query<TId, TRow> greater(Function<TRow, T> getter, T value) {
+  public <T extends Comparable<T>> Query<TId, TRow> greater(
+      SerializableFunction<TRow, T> getter, T value) {
     greater(name(getter), value);
     return this;
   }
 
-  public <T extends Comparable<T>> Query<TId, TRow> ge(Function<TRow, T> getter, T value) {
+  public <T extends Comparable<T>> Query<TId, TRow> ge(
+      SerializableFunction<TRow, T> getter, T value) {
     ge(name(getter), value);
     return this;
   }
 
   public <T extends Comparable<T>> Query<TId, TRow> in(
-      Function<TRow, T> getter, Collection<T> values) {
+      SerializableFunction<TRow, T> getter, Collection<T> values) {
     in(name(getter), values);
     return this;
   }
 
   public <T extends Comparable<T>, TSource> Query<TId, TRow> in(
-      Function<TRow, T> getter,
+      SerializableFunction<TRow, T> getter,
       Collection<TSource> sourceCollection,
       Function<TSource, T> valueExtractor) {
     in(name(getter), sourceCollection, valueExtractor);
@@ -272,7 +280,7 @@ public class Query<TId extends Comparable<TId>, TRow extends HasId<TId>> {
   }
 
   public <T extends Comparable<T>> Query<TId, TRow> inIds(
-      Function<TRow, T> getter, Collection<? extends HasId<T>> values) {
+      SerializableFunction<TRow, T> getter, Collection<? extends HasId<T>> values) {
     in(name(getter), EasyCrudDtoUtils.enumerateIds(values));
     return this;
   }
@@ -289,18 +297,19 @@ public class Query<TId extends Comparable<TId>, TRow extends HasId<TId>> {
    * @return this
    */
   @SuppressWarnings("unchecked")
-  public <T extends Comparable<T>> Query<TId, TRow> inArr(Function<TRow, T> getter, T... values) {
+  public <T extends Comparable<T>> Query<TId, TRow> inArr(
+      SerializableFunction<TRow, T> getter, T... values) {
     return in(getter, Arrays.asList(values));
   }
 
   public <T extends Comparable<T>> Query<TId, TRow> notIn(
-      Function<TRow, T> getter, Collection<T> values) {
+      SerializableFunction<TRow, T> getter, Collection<T> values) {
     notIn(name(getter), values);
     return this;
   }
 
   public <T extends Comparable<T>, TSource> Query<TId, TRow> notIn(
-      Function<TRow, T> getter,
+      SerializableFunction<TRow, T> getter,
       Collection<TSource> sourceCollection,
       Function<TSource, T> valueExtractor) {
     notIn(name(getter), sourceCollection, valueExtractor);
@@ -308,107 +317,108 @@ public class Query<TId extends Comparable<TId>, TRow extends HasId<TId>> {
   }
 
   public <T extends Comparable<T>> Query<TId, TRow> notInIds(
-      Function<TRow, T> getter, Collection<? extends HasId<T>> values) {
+      SerializableFunction<TRow, T> getter, Collection<? extends HasId<T>> values) {
     notIn(name(getter), EasyCrudDtoUtils.enumerateIds(values));
     return this;
   }
 
   @SuppressWarnings("unchecked")
   public <T extends Comparable<T>> Query<TId, TRow> notInArr(
-      Function<TRow, T> getter, T... values) {
+      SerializableFunction<TRow, T> getter, T... values) {
     return notIn(getter, Arrays.asList(values));
   }
 
   public <A extends Comparable<A>> Query<TId, TRow> between(
-      Function<TRow, A> getter, A lowerBoundary, A upperBoundary) {
+      SerializableFunction<TRow, A> getter, A lowerBoundary, A upperBoundary) {
     between(name(getter), lowerBoundary, upperBoundary);
     return this;
   }
 
   public <A extends Comparable<A>> Query<TId, TRow> notBetween(
-      Function<TRow, A> getter, A lowerBoundary, A upperBoundary) {
+      SerializableFunction<TRow, A> getter, A lowerBoundary, A upperBoundary) {
     notBetween(name(getter), lowerBoundary, upperBoundary);
     return this;
   }
 
   public Query<TId, TRow> stringLengthBetween(
-      Function<TRow, String> getter, int lowerBoundary, int upperBoundary) {
+      SerializableFunction<TRow, String> getter, int lowerBoundary, int upperBoundary) {
     stringLengthBetween(name(getter), lowerBoundary, upperBoundary);
     return this;
   }
 
   public Query<TId, TRow> stringLengthNotBetween(
-      Function<TRow, String> getter, int lowerBoundary, int upperBoundary) {
+      SerializableFunction<TRow, String> getter, int lowerBoundary, int upperBoundary) {
     stringLengthNotBetween(name(getter), lowerBoundary, upperBoundary);
     return this;
   }
 
-  public Query<TId, TRow> like(Function<TRow, String> getter, String subString) {
+  public Query<TId, TRow> like(SerializableFunction<TRow, String> getter, String subString) {
     like(name(getter), subString);
     return this;
   }
 
-  public Query<TId, TRow> notLike(Function<TRow, String> getter, String subString) {
+  public Query<TId, TRow> notLike(SerializableFunction<TRow, String> getter, String subString) {
     notLike(name(getter), subString);
     return this;
   }
 
-  public Query<TId, TRow> contains(Function<TRow, String> getter, String subString) {
+  public Query<TId, TRow> contains(SerializableFunction<TRow, String> getter, String subString) {
     contains(name(getter), subString);
     return this;
   }
 
-  public Query<TId, TRow> notContains(Function<TRow, String> getter, String subString) {
+  public Query<TId, TRow> notContains(SerializableFunction<TRow, String> getter, String subString) {
     notContains(name(getter), subString);
     return this;
   }
 
-  public Query<TId, TRow> startsWith(Function<TRow, String> getter, String subString) {
+  public Query<TId, TRow> startsWith(SerializableFunction<TRow, String> getter, String subString) {
     startsWith(name(getter), subString);
     return this;
   }
 
-  public Query<TId, TRow> notStartsWith(Function<TRow, String> getter, String subString) {
+  public Query<TId, TRow> notStartsWith(
+      SerializableFunction<TRow, String> getter, String subString) {
     notStartsWith(name(getter), subString);
     return this;
   }
 
-  public Query<TId, TRow> endsWith(Function<TRow, String> getter, String subString) {
+  public Query<TId, TRow> endsWith(SerializableFunction<TRow, String> getter, String subString) {
     endsWith(name(getter), subString);
     return this;
   }
 
-  public Query<TId, TRow> notEndsWith(Function<TRow, String> getter, String subString) {
+  public Query<TId, TRow> notEndsWith(SerializableFunction<TRow, String> getter, String subString) {
     notEndsWith(name(getter), subString);
     return this;
   }
 
-  public Query<TId, TRow> empty(Function<TRow, Object> getter) {
+  public Query<TId, TRow> empty(SerializableFunction<TRow, Object> getter) {
     empty(name(getter));
     return this;
   }
 
-  public Query<TId, TRow> notEmpty(Function<TRow, Object> getter) {
+  public Query<TId, TRow> notEmpty(SerializableFunction<TRow, Object> getter) {
     notEmpty(name(getter));
     return this;
   }
 
-  public Query<TId, TRow> lengthLe(Function<TRow, Object> getter, int value) {
+  public Query<TId, TRow> lengthLe(SerializableFunction<TRow, Object> getter, int value) {
     lengthLe(name(getter), value);
     return this;
   }
 
-  public Query<TId, TRow> lengthLess(Function<TRow, Object> getter, int value) {
+  public Query<TId, TRow> lengthLess(SerializableFunction<TRow, Object> getter, int value) {
     lengthLess(name(getter), value);
     return this;
   }
 
-  public Query<TId, TRow> lengthGe(Function<TRow, Object> getter, int value) {
+  public Query<TId, TRow> lengthGe(SerializableFunction<TRow, Object> getter, int value) {
     lengthGe(name(getter), value);
     return this;
   }
 
-  public Query<TId, TRow> lengthGreater(Function<TRow, Object> getter, int value) {
+  public Query<TId, TRow> lengthGreater(SerializableFunction<TRow, Object> getter, int value) {
     lengthGreater(name(getter), value);
     return this;
   }
@@ -644,7 +654,7 @@ public class Query<TId extends Comparable<TId>, TRow extends HasId<TId>> {
    *     JoinQuery}. In all other cases the intended use case is to get orderBy using {@link
    *     EasyCrudService}
    */
-  public OrderByBuilder<TRow> orderBy(Function<TRow, ?> fieldNameGetter) {
+  public OrderByBuilder<TRow> orderBy(SerializableFunction<TRow, ?> fieldNameGetter) {
     return new OrderByBuilder<>(service.getNameResolver(), fieldNameGetter, this);
   }
 

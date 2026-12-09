@@ -7,19 +7,13 @@ import static org.mockito.Mockito.doThrow;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.summerb.methodCapturers.MethodCapturerProxyClassFactory;
-import org.summerb.methodCapturers.MethodCapturerProxyClassFactoryImpl;
 import org.summerb.methodCapturers.PropertyNameResolverFactory;
 import org.summerb.methodCapturers.PropertyNameResolverFactoryImpl;
 import org.summerb.validation.testDtos.Bean;
 
 class ValidationContextFactoryImplTest {
 
-  MethodCapturerProxyClassFactory methodCapturerProxyClassFactory =
-      new MethodCapturerProxyClassFactoryImpl();
-
-  PropertyNameResolverFactory propertyNameResolverFactory =
-      new PropertyNameResolverFactoryImpl(methodCapturerProxyClassFactory);
+  PropertyNameResolverFactory propertyNameResolverFactory = new PropertyNameResolverFactoryImpl();
 
   // NOTE: Other tests are not created here because same functionality is already covered by
   // ValidationContextTest -- so we only add tests that are needed to complete coverage/mutational
@@ -40,7 +34,8 @@ class ValidationContextFactoryImplTest {
 
   @Test
   void test_buildFor_ExpectExceptionHandling() {
-    var propertyNameObtainerFactoryMock = Mockito.mock(PropertyNameResolverFactory.class);
+    PropertyNameResolverFactory propertyNameObtainerFactoryMock =
+        Mockito.mock(PropertyNameResolverFactory.class);
     doThrow(new IllegalStateException("test"))
         .when(propertyNameObtainerFactoryMock)
         .getResolver(Bean.class);
@@ -54,7 +49,8 @@ class ValidationContextFactoryImplTest {
 
   @Test
   void test_buildFor() {
-    var f = new ValidationContextFactoryImpl(propertyNameResolverFactory, null);
+    ValidationContextFactoryImpl f =
+        new ValidationContextFactoryImpl(propertyNameResolverFactory, null);
 
     // check illegal args
     assertThrows(IllegalArgumentException.class, () -> f.buildFor(null));

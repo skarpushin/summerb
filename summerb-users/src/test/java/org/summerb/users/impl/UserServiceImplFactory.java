@@ -22,8 +22,6 @@ import static org.mockito.Mockito.when;
 import com.google.common.eventbus.EventBus;
 import org.mockito.Mockito;
 import org.springframework.dao.DuplicateKeyException;
-import org.summerb.methodCapturers.MethodCapturerProxyClassFactory;
-import org.summerb.methodCapturers.MethodCapturerProxyClassFactoryImpl;
 import org.summerb.methodCapturers.PropertyNameResolverFactory;
 import org.summerb.methodCapturers.PropertyNameResolverFactoryImpl;
 import org.summerb.users.api.dto.User;
@@ -35,11 +33,8 @@ import org.summerb.validation.ValidationContextFactoryImpl;
 
 public class UserServiceImplFactory {
 
-  public static MethodCapturerProxyClassFactory methodCapturerProxyClassFactory =
-      new MethodCapturerProxyClassFactoryImpl();
-
   public static PropertyNameResolverFactory propertyNameResolverFactory =
-      new PropertyNameResolverFactoryImpl(methodCapturerProxyClassFactory);
+      new PropertyNameResolverFactoryImpl();
 
   public static ValidationContextFactory validationContextFactory =
       new ValidationContextFactoryImpl(propertyNameResolverFactory, null);

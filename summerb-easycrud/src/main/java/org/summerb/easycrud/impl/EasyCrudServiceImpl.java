@@ -17,7 +17,6 @@ package org.summerb.easycrud.impl;
 
 import com.google.common.base.Preconditions;
 import java.util.List;
-import java.util.function.Function;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.JdbcUpdateAffectedIncorrectNumberOfRowsException;
@@ -56,6 +55,7 @@ import org.summerb.easycrud.wireTaps.EasyCrudWireTapMode;
 import org.summerb.easycrud.wireTaps.EasyCrudWireTapNoOpImpl;
 import org.summerb.methodCapturers.PropertyNameResolver;
 import org.summerb.methodCapturers.PropertyNameResolverFactory;
+import org.summerb.methodCapturers.SerializableFunction;
 import org.summerb.security.api.CurrentUserUuidResolver;
 import org.summerb.security.api.exceptions.NotAuthorizedException;
 import org.summerb.utils.easycrud.api.dto.PagerParams;
@@ -620,12 +620,12 @@ public class EasyCrudServiceImpl<
   }
 
   @Override
-  public String name(Function<TRow, ?> getter) {
+  public String name(SerializableFunction<TRow, ?> getter) {
     return getNameResolver().resolve(getter);
   }
 
   @Override
-  public OrderByBuilder<TRow> orderBy(Function<TRow, ?> getter) {
+  public OrderByBuilder<TRow> orderBy(SerializableFunction<TRow, ?> getter) {
     return new OrderByBuilder<>(getNameResolver(), getter);
   }
 

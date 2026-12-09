@@ -11,8 +11,6 @@ import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import org.summerb.methodCapturers.MethodCapturerProxyClassFactory;
-import org.summerb.methodCapturers.MethodCapturerProxyClassFactoryImpl;
 import org.summerb.methodCapturers.PropertyNameResolverFactory;
 import org.summerb.methodCapturers.PropertyNameResolverFactoryImpl;
 import org.summerb.validation.errors.LengthMustBeGreater;
@@ -24,17 +22,14 @@ import org.summerb.validation.testDtos.Beans;
 
 class ValidationErrorsTest {
 
-  MethodCapturerProxyClassFactory methodCapturerProxyClassFactory =
-      new MethodCapturerProxyClassFactoryImpl();
-  PropertyNameResolverFactory propertyNameResolverFactory =
-      new PropertyNameResolverFactoryImpl(methodCapturerProxyClassFactory);
+  PropertyNameResolverFactory propertyNameResolverFactory = new PropertyNameResolverFactoryImpl();
   ValidationContextFactory validationContextFactory =
       new ValidationContextFactoryImpl(propertyNameResolverFactory, null);
 
   @Test
   void test() {
     // list is initialized under the hood
-    var f = new ValidationErrors();
+    ValidationErrors f = new ValidationErrors();
     assertNotNull(f.getList());
 
     List<ValidationError> errors = new LinkedList<>();
@@ -49,14 +44,14 @@ class ValidationErrorsTest {
   @Test
   void test_setList() {
     // list is initialized under the hood
-    var f = new ValidationErrors();
+    ValidationErrors f = new ValidationErrors();
     assertThrows(IllegalArgumentException.class, () -> f.setList(null));
   }
 
   @Test
   void test_add() {
     // illegal - null arg
-    var f = new ValidationErrors("asd", new LinkedList<>());
+    ValidationErrors f = new ValidationErrors("asd", new LinkedList<>());
     assertThrows(IllegalArgumentException.class, () -> f.add(null));
 
     // illegal - null list passed
@@ -82,7 +77,7 @@ class ValidationErrorsTest {
 
   @Test
   void test_toString() {
-    var f = new ValidationErrors("asd", new LinkedList<>());
+    ValidationErrors f = new ValidationErrors("asd", new LinkedList<>());
     assertTrue(f.toString().endsWith(" (empty)"));
 
     Beans beans = new Beans();
@@ -120,7 +115,7 @@ class ValidationErrorsTest {
 
   @Test
   void test_isHasErrors() {
-    var f = new ValidationErrors("asd", new LinkedList<>());
+    ValidationErrors f = new ValidationErrors("asd", new LinkedList<>());
     assertFalse(f.isHasErrors());
 
     f.add(new MustHaveText("a"));
@@ -129,7 +124,7 @@ class ValidationErrorsTest {
 
   @Test
   void test_findErrorOfType() {
-    var f = new ValidationErrors("asd", new LinkedList<>());
+    ValidationErrors f = new ValidationErrors("asd", new LinkedList<>());
     f.add(new MustHaveText("a"));
     f.add(new LengthMustBeGreater("a", 1));
 
@@ -140,7 +135,7 @@ class ValidationErrorsTest {
 
   @Test
   void test_setValidationErrors() {
-    var f = new ValidationErrors("asd", new LinkedList<>());
+    ValidationErrors f = new ValidationErrors("asd", new LinkedList<>());
     List<ValidationError> vee = new ArrayList<>();
     f.setList(vee);
     assertSame(vee, f.getList());
@@ -148,7 +143,7 @@ class ValidationErrorsTest {
 
   @Test
   void test_io() {
-    var f = new ValidationErrors("asd", new LinkedList<>());
+    ValidationErrors f = new ValidationErrors("asd", new LinkedList<>());
     f.add(new MustHaveText("a"));
     f.add(new LengthMustBeGreater("a", 1));
 
