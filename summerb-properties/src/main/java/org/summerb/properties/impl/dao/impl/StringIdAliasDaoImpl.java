@@ -117,7 +117,6 @@ public class StringIdAliasDaoImpl extends TableDaoBase implements StringIdAliasD
     return jdbc.query(sqlFindAllAliases, rowMapper);
   }
 
-  // TBD: Method is not tested!!!
   @Override
   public String findAliasName(long alias) {
     Map<String, Object> paramMap = new HashMap<>();
