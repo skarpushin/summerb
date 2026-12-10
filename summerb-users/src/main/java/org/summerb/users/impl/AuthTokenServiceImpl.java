@@ -17,9 +17,9 @@ package org.summerb.users.impl;
 
 import com.google.common.base.Preconditions;
 import com.google.common.base.Throwables;
-import java.util.Date;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.summerb.users.api.AuthTokenService;
@@ -32,6 +32,8 @@ import org.summerb.users.api.exceptions.InvalidPasswordException;
 import org.summerb.users.api.exceptions.UserNotFoundException;
 import org.summerb.users.api.exceptions.UserServiceUnexpectedException;
 import org.summerb.users.impl.dao.AuthTokenDao;
+import org.summerb.utils.clock.ClockResolver;
+import org.summerb.utils.clock.ClockResolverImpl;
 import org.summerb.validation.ValidationError;
 import org.summerb.validation.ValidationException;
 
@@ -39,6 +41,7 @@ public class AuthTokenServiceImpl implements AuthTokenService {
   protected UserService userService;
   protected PasswordService passwordService;
   protected AuthTokenDao authTokenDao;
+  protected ClockResolver clockResolver = new ClockResolverImpl();
 
   /**
    * How long token may live even if it's frequently used. After that period of time token will be
@@ -145,9 +148,8 @@ public class AuthTokenServiceImpl implements AuthTokenService {
     return now + authTokenTimeToLiveSeconds * 1000;
   }
 
-  // TBD: Use ClockResolver
   protected long getNow() {
-    return new Date().getTime();
+    return clockResolver.clock().millis();
   }
 
   @Override
@@ -288,5 +290,15 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 
   public void setAuthTokenTimeToLiveSeconds(long authTokenTimeToLiveSeconds) {
     this.authTokenTimeToLiveSeconds = authTokenTimeToLiveSeconds;
+  }
+
+  public ClockResolver getClockResolver() {
+    return clockResolver;
+  }
+
+  @Autowired(required = false)
+  public void setClockResolver(ClockResolver clockResolver) {
+    Preconditions.checkArgument(clockResolver != null);
+    this.clockResolver = clockResolver;
   }
 }

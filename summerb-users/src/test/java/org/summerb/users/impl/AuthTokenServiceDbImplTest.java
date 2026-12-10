@@ -18,6 +18,9 @@ package org.summerb.users.impl;
 import static org.junit.Assert.assertThrows;
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.summerb.users.api.AuthTokenService;
@@ -29,6 +32,7 @@ import org.summerb.users.api.exceptions.AuthTokenNotFoundException;
 import org.summerb.users.api.exceptions.InvalidPasswordException;
 import org.summerb.users.api.exceptions.UserNotFoundException;
 import org.summerb.users.api.exceptions.UserServiceUnexpectedException;
+import org.summerb.utils.clock.ClockResolverImpl;
 import org.summerb.validation.ValidationException;
 
 public class AuthTokenServiceDbImplTest {
@@ -253,5 +257,29 @@ public class AuthTokenServiceDbImplTest {
     assertThrows(
         UserServiceUnexpectedException.class,
         () -> fixture.findUserAuthTokens(UserFactory.USER_RESULT_IN_EXCEPTION));
+  }
+
+  @Test
+  public void testSetClockResolver_defensive_null() {
+    AuthTokenServiceImpl fixture = AuthTokenServiceDbImplFactory.createAuthTokenServiceDbImpl();
+    assertThrows(IllegalArgumentException.class, () -> fixture.setClockResolver(null));
+  }
+
+  @Test
+  public void testGetNow_usesInjectedClock() throws Exception {
+    long fixedNow = 1700000000000L;
+    AuthTokenServiceImpl fixture = AuthTokenServiceDbImplFactory.createAuthTokenServiceDbImpl();
+    fixture.setClockResolver(
+        new ClockResolverImpl(Clock.fixed(Instant.ofEpochMilli(fixedNow), ZoneOffset.UTC)));
+
+    AuthToken result =
+        fixture.authenticate(
+            UserFactory.EXISTENT_USER_EMAIL,
+            PasswordFactory.RIGHT_PASSWORD_FOR_EXISTENT_USER,
+            "0.0.0.0");
+
+    assertEquals(fixedNow, result.getCreatedAt());
+    assertEquals(fixedNow, result.getLastVerifiedAt());
+    assertEquals(fixedNow + fixture.getAuthTokenTimeToLiveSeconds() * 1000, result.getExpiresAt());
   }
 }
