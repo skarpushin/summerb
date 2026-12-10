@@ -38,4 +38,13 @@ public class MessageSourceExposableImpl extends ReloadableResourceBundleMessageS
   public long getReloadIntervalSeconds() {
     return getCacheMillis() / 1000;
   }
+
+  /**
+   * NOTE: Unlike {@link #getAllMessages(Locale)} this doesn't refresh the cache, it only asks the
+   * underlying source for the timestamp of the last modification.
+   */
+  @Override
+  public long getMessagesLastModified(Locale locale) {
+    return getMergedProperties(locale).getFileTimestamp();
+  }
 }

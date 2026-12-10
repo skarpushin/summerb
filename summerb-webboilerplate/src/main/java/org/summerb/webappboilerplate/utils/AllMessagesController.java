@@ -22,6 +22,8 @@ import com.google.gson.Gson;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Locale;
 import java.util.Properties;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import org.springframework.beans.factory.InitializingBean;
@@ -49,8 +51,7 @@ public class AllMessagesController implements InitializingBean {
   protected LoadingCache<Locale, Properties> messagesCache;
   protected Gson gson;
 
-  // TBD: Do not hardcode this, check when messages were actually reloaded
-  protected long lastModified = System.currentTimeMillis();
+  protected ConcurrentMap<Locale, Long> lastModifiedByLocale = new ConcurrentHashMap<>();
 
   @Override
   public void afterPropertiesSet() {
@@ -72,7 +73,13 @@ public class AllMessagesController implements InitializingBean {
   @GetMapping("/msgs.js")
   public ResponseEntity<String> getMessageBundleJs(WebRequest request, HttpServletResponse response)
       throws ExecutionException {
+    // Load messages first, so that a reload triggered by a conditional GET is taken into
+    // account when checking if not modified
+    Locale locale = CurrentRequestUtils.getLocale();
+    Properties msgs = messagesCache.get(locale);
+
     // see if not modified
+    long lastModified = getLastModified(locale);
     if (request.checkNotModified(lastModified)) {
       return new ResponseEntity<>(HttpStatus.NOT_MODIFIED);
     }
@@ -86,7 +93,6 @@ public class AllMessagesController implements InitializingBean {
     // Last-Modified twice to the response
     // responseHeaders.setLastModified(maxLastModified);
     response.setDateHeader("Last-Modified", lastModified);
-    Properties msgs = messagesCache.get(CurrentRequestUtils.getLocale());
     return new ResponseEntity<>("var msgs = " + gson.toJson(msgs), responseHeaders, HttpStatus.OK);
   }
 
@@ -94,7 +100,25 @@ public class AllMessagesController implements InitializingBean {
       new CacheLoader<>() {
         @Override
         public Properties load(Locale key) {
-          return allMessagesProvider.getAllMessages(key);
+          Properties ret = allMessagesProvider.getAllMessages(key);
+          recordMessagesLastModified(key);
+          return ret;
         }
       };
+
+  protected void recordMessagesLastModified(Locale locale) {
+    long lastModified = allMessagesProvider.getMessagesLastModified(locale);
+    if (lastModified > 0) {
+      lastModifiedByLocale.put(locale, lastModified);
+      return;
+    }
+    // Provider can't tell when the messages were changed -- keep the previously recorded value
+    // or fall back to now on the first load
+    lastModifiedByLocale.putIfAbsent(locale, System.currentTimeMillis());
+  }
+
+  protected long getLastModified(Locale locale) {
+    Long ret = lastModifiedByLocale.get(locale);
+    return ret == null ? System.currentTimeMillis() : ret;
+  }
 }

@@ -23,4 +23,14 @@ public interface AllMessagesProvider {
   Properties getAllMessages(Locale locale);
 
   long getReloadIntervalSeconds();
+
+  /**
+   * Reports when the messages for the given locale were actually modified last time, e.g. mtime of
+   * the underlying properties file.
+   *
+   * @param locale locale to check the messages for
+   * @return millis since epoch of the last modification or a non-positive value if unknown to the
+   *     implementation
+   */
+  long getMessagesLastModified(Locale locale);
 }
