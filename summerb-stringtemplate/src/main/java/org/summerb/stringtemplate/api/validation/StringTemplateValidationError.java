@@ -35,9 +35,6 @@ public class StringTemplateValidationError extends ValidationError {
   public StringTemplateValidationError(String fieldToken, Throwable cause) {
     super(fieldToken, VALIDATION_MESSAGE_CODE_COMPILATION_ERROR);
     this.cause = cause;
-
-    // TBD: Probably add more sophisticated analysis of error, to be able
-    // to provide user with more details
   }
 
   public Throwable getCause() {

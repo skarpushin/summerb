@@ -20,8 +20,6 @@ import org.summerb.easycrud.sql_builder.model.ColumnsSelection;
  * table are retrieved using a single query)
  *
  * <p>NOTE: This is intended to be instantiated every time another query is executed.
- *
- * <p>TBD: Consider if it is possible to make at least some part of it reusable
  */
 @SuppressWarnings("resource")
 public class ResultSetExtractorJoinedQueryImpl implements ResultSetExtractor<List<JoinedRow>> {

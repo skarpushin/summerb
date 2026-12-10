@@ -44,12 +44,6 @@ public interface PermissionService {
   void grantPermission(
       String optionalDomainName, String userUuid, String optionalSubjectId, String permissionKey);
 
-  // TBD: WHISHLIST: grantPermissions(String optionalDomainName, String
-  // userUuid,
-  // String optionalSubjectId, List<String> permissionsKeys);
-
-  // TBD: WHISHLIST: revokeUserPermissionsForSubject
-
   void revokePermission(
       String optionalDomainName, String userUuid, String optionalSubjectId, String permissionKey);
 

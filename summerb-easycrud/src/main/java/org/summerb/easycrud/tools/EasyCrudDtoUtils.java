@@ -26,7 +26,6 @@ public abstract class EasyCrudDtoUtils {
 
   public static <TId extends Comparable<TId>, TDto extends HasId<TId>> Set<TId> enumerateIds(
       Iterable<TDto> iterable) {
-    // TBD: Use streams
     Set<TId> ret = new HashSet<>();
     for (HasId<TId> row : iterable) {
       ret.add(row.getId());
@@ -36,7 +35,6 @@ public abstract class EasyCrudDtoUtils {
 
   public static <TId extends Comparable<TId>, TDto extends HasId<TId>> Map<TId, TDto> toMapById(
       Iterable<TDto> iterable) {
-    // TBD: Use streams
     Map<TId, TDto> ret = new HashMap<>();
     for (TDto row : iterable) {
       ret.put(row.getId(), row);

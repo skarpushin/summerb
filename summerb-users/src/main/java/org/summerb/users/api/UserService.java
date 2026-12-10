@@ -21,16 +21,13 @@ import org.summerb.utils.easycrud.api.dto.PagerParams;
 import org.summerb.utils.easycrud.api.dto.PaginatedList;
 import org.summerb.validation.ValidationException;
 
-// TBD: Re-do to use EasyCrud
-
 /**
  * Service for managing user accounts. That is. This is just a user registry.
  *
- * <p>Authorization is out of the scope bacause it is very domain specific and is to be implemented
+ * <p>Authorization is out of the scope because it is very domain specific and is to be implemented
  * by final application
  *
  * @author skarpushin
- *     <p>TBD: Unify tables naming to have common prefix, like "users_"
  */
 public interface UserService {
   User createUser(User user);

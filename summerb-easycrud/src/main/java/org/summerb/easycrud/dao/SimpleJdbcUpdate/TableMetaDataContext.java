@@ -165,7 +165,10 @@ public class TableMetaDataContext {
    * @param dataSource data source
    */
   public void processMetaData(DataSource dataSource) {
-    // TBD: comment to explain this HORRIBLE thing!
+    // NOTE: TableMetaDataProviderFactory.createMetaDataProvider requires
+    // org.springframework.jdbc.core.metadata.TableMetaDataContext which this class is NOT. So we
+    // have to assemble Spring's version of the TableMetaDataContext in order to init
+    // metaDataProvider
     org.springframework.jdbc.core.metadata.TableMetaDataContext underlyingTableMetaDataContext =
         new org.springframework.jdbc.core.metadata.TableMetaDataContext();
     underlyingTableMetaDataContext.setAccessTableColumnMetaData(accessTableColumnMetaData);

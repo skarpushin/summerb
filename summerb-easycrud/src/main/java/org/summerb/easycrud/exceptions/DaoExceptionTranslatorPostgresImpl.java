@@ -32,9 +32,6 @@ public class DaoExceptionTranslatorPostgresImpl implements DaoExceptionTranslato
   @Override
   public void translateAndThrowIfApplicable(Throwable t) {
     throwIfDuplicate(t);
-
-    // TBD: We should also be able to translate "data too long" exception. See
-    // DaoExceptionUtils#findTruncatedFieldNameIfAny
   }
 
   /**
