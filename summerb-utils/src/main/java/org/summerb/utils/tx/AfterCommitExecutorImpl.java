@@ -15,84 +15,113 @@
  ******************************************************************************/
 package org.summerb.utils.tx;
 
-import com.google.common.base.Preconditions;
 import java.util.LinkedList;
-import java.util.Queue;
-import java.util.concurrent.Executor;
-import java.util.concurrent.ExecutorService;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * This impl is intended to be scoped for each request. It will NOT work properly if instantiated as
- * a singleton.
+ * Implementation of {@link AfterCommitExecutor} based on binding state to the current transaction
+ * via {@link TransactionSynchronizationManager}. Unlike the request-scoped implementations used
+ * before, this class is safe to instantiate as a singleton: all state is bound to the current
+ * transaction and cleaned up in the afterCompletion phase, no matter if transaction was committed
+ * or rolled back.
+ *
+ * <p>Nested transactions (i.e. started via {@code PROPAGATION_REQUIRES_NEW}) are supported: each
+ * transaction gets its own synchronization instance and, therefore, its own list of postponed
+ * runnables. Runnables postponed in the inner transaction are executed when the inner transaction
+ * commits, runnables postponed in the outer transaction remain postponed until the outer
+ * transaction commits.
+ *
+ * <p>Note: postponed runnables are executed synchronously in the thread which commits the
+ * transaction. See {@link AfterCommitExecutor} javadoc for the implications and requirements.
  *
  * @author sergeyk
  */
-public class AfterCommitExecutorImpl implements TransactionSynchronization, Executor {
+public class AfterCommitExecutorImpl implements AfterCommitExecutor {
   protected static final Logger log = LoggerFactory.getLogger(AfterCommitExecutorImpl.class);
 
-  protected ExecutorService executorService;
-  protected Queue<Runnable> threadRunnables;
+  // Key for binding the synchronization instance to the transaction context
+  static final Object SYNC_KEY = new Object();
 
-  public AfterCommitExecutorImpl(ExecutorService executorService) {
-    Preconditions.checkArgument(executorService != null, "executorService required");
-    this.executorService = executorService;
-  }
+  public AfterCommitExecutorImpl() {}
 
   @Override
-  public void execute(Runnable runnable) {
+  public void postpone(Runnable runnable) {
     if (!TransactionSynchronizationManager.isSynchronizationActive()) {
-      if (log.isDebugEnabled()) {
-        log.debug(
-            "Transaction synchronization is NOT ACTIVE. Executing runnable right now {}", runnable);
-      }
+      log.debug(
+          "Transaction synchronization is NOT ACTIVE. Executing runnable right now {}", runnable);
       safeRun(runnable);
       return;
     }
-    if (threadRunnables == null) {
-      threadRunnables = new LinkedList<>();
-      TransactionSynchronizationManager.registerSynchronization(this);
+
+    TransactionSynchronizationImpl syncBlock = getOrCreateTransactionSynchronization();
+
+    log.debug("Postponing runnable to run after commit: {}", runnable);
+
+    // Add the current runnable to the list
+    syncBlock.runnables.add(runnable);
+  }
+
+  private TransactionSynchronizationImpl getOrCreateTransactionSynchronization() {
+    // 1. Get or initialize the collection of runnables for the current transaction
+    TransactionSynchronizationImpl sync =
+        (TransactionSynchronizationImpl) TransactionSynchronizationManager.getResource(SYNC_KEY);
+    if (sync == null) {
+      sync = new TransactionSynchronizationImpl();
+      TransactionSynchronizationManager.bindResource(SYNC_KEY, sync);
+
+      // 2. Register a SINGLE synchronization for the entire transaction
+      TransactionSynchronizationManager.registerSynchronization(sync);
     }
-    if (log.isDebugEnabled()) {
-      log.debug("Submitting new runnable to run after commit: {}", runnable);
-    }
-    threadRunnables.offer(runnable);
+    return sync;
   }
 
   @Override
-  public void afterCommit() {
-    if (threadRunnables.isEmpty()) {
-      return;
+  public String getTransactionUuid() {
+    if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+      return buildTransactionId();
     }
 
-    if (log.isDebugEnabled()) {
-      log.debug(
-          "Transaction successfully committed, executing runnables #{}", threadRunnables.size());
-    }
-
-    // NOTE: We do it in separate thread to ensure they will be executed
-    // outside of current transaction.Guaranteed
-    executorService.submit(new RunRunnables(threadRunnables));
+    return getOrCreateTransactionSynchronization().txUuid;
   }
 
-  protected static class RunRunnables implements Runnable {
-    protected Queue<Runnable> threadRunnables;
+  public static String buildTransactionId() {
+    return UUID.randomUUID().toString();
+  }
 
-    public RunRunnables(Queue<Runnable> threadRunnables) {
-      this.threadRunnables = threadRunnables;
+  static class TransactionSynchronizationImpl implements TransactionSynchronization {
+    final String txUuid = buildTransactionId();
+    final LinkedList<Runnable> runnables = new LinkedList<>();
+
+    @Override
+    public void afterCommit() {
+      if (runnables.isEmpty()) {
+        return;
+      }
+
+      log.debug("Transaction successfully committed, executing runnables #{}", runnables.size());
+
+      // Execute all postponed runnables. NOTE: runnables are drained from the list, so that
+      // if a runnable will postpone another runnable, it will also get executed here
+      Runnable runnable;
+      while ((runnable = runnables.pollFirst()) != null) {
+        log.debug("Executing runnable after TX commit {}", runnable);
+        safeRun(runnable);
+      }
     }
 
     @Override
-    public void run() {
-      Runnable runnable;
-      while ((runnable = threadRunnables.poll()) != null) {
-        if (log.isDebugEnabled()) {
-          log.debug("Executing runnable after TX commit{}", runnable);
-        }
-        safeRun(runnable);
+    public void afterCompletion(int status) {
+      // 3. Cleanup: This happens after all afterCommit hooks,
+      // regardless of success or failure
+      TransactionSynchronizationManager.unbindResourceIfPossible(SYNC_KEY);
+
+      if (log.isDebugEnabled()) {
+        String result = status == STATUS_COMMITTED ? "COMMITTED" : "ROLLED_BACK";
+        log.debug("Transaction completed with status {}", result);
       }
     }
   }
@@ -101,19 +130,7 @@ public class AfterCommitExecutorImpl implements TransactionSynchronization, Exec
     try {
       runnable.run();
     } catch (Throwable e) {
-      log.error("Failed to execute runnable on transaction commit {}", runnable, e);
+      log.error("Failed to execute postponed runnable {}", runnable, e);
     }
-  }
-
-  @Override
-  public void afterCompletion(int status) {
-    if (log.isDebugEnabled()) {
-      String result = status == STATUS_COMMITTED ? "COMMITTED" : "ROLLED_BACK";
-      log.debug("Transaction completed with status {}", result);
-    }
-  }
-
-  public ExecutorService getExecutorService() {
-    return executorService;
   }
 }

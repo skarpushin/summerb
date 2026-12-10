@@ -19,15 +19,15 @@ import com.google.common.base.Preconditions;
 import com.google.common.eventbus.EventBus;
 import org.summerb.utils.DtoBase;
 import org.summerb.utils.easycrud.api.dto.EntityChangedEvent;
-import org.summerb.utils.tx.AfterCommitExecutorThreadLocalImpl;
+import org.summerb.utils.tx.AfterCommitExecutor;
 
 /**
  * WireTap which will send {@link EntityChangedEvent} into injected {@link EventBus} after each
  * modification operation.
  *
  * <p>When using it in a transactional environment it's suggested to use {@link EventBus} with
- * {@link AfterCommitExecutorThreadLocalImpl} injected so that events will get dispatched only after
- * transaction is committed.
+ * {@link AfterCommitExecutor} injected so that events will get dispatched only after transaction is
+ * committed.
  *
  * @author sergeyk
  */
