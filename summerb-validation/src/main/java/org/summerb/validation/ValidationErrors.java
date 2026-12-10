@@ -87,9 +87,9 @@ public class ValidationErrors extends ValidationError
 
   /**
    * This method will be useful in situation when you've previously invoked {@link
-   * ValidationContext#validateCollection(java.util.function.Function, ObjectValidator)} and now you
-   * want to find validation errors for object which was found at index <code>i</code> in the
-   * original list
+   * ValidationContext#validateCollection(SerializableFunction, ObjectValidator)} and now you want
+   * to find validation errors for object which was found at index <code>i</code> in the original
+   * list
    *
    * @param i index of an element in the original collection
    * @return instance of {@link ValidationErrors} or null if no errors

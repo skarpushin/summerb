@@ -19,8 +19,8 @@ import java.util.Collection;
 
 /**
  * This interface was created to facilitate validation of aggregated objects and aggregated object
- * collections through {@link ValidationContext#validateObject(java.util.function.Function,
- * ObjectValidator)} and {@link ValidationContext#validateCollection(java.util.function.Function,
+ * collections through {@link ValidationContext#validateObject(SerializableFunction,
+ * ObjectValidator)} and {@link ValidationContext#validateCollection(SerializableFunction,
  * ObjectValidator)}
  *
  * @author Sergey Karpushin

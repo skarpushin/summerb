@@ -17,7 +17,7 @@ public class In extends NegateableRestriction<In> implements HasEmptyResultSetPr
 
   @Override
   public boolean isPredictsEmptyResult() {
-    return (!this.isNot() && CollectionUtils.isEmpty(values));
+    return !this.isNot() && CollectionUtils.isEmpty(values);
   }
 
   public Set<?> getValues() {

@@ -16,6 +16,7 @@ import org.summerb.easycrud.join_query.JoinQuery;
 import org.summerb.easycrud.query.restrictions.Between;
 import org.summerb.easycrud.query.restrictions.Empty;
 import org.summerb.easycrud.query.restrictions.Equals;
+import org.summerb.easycrud.query.restrictions.HasEmptyResultSetPrediction;
 import org.summerb.easycrud.query.restrictions.In;
 import org.summerb.easycrud.query.restrictions.IsNull;
 import org.summerb.easycrud.query.restrictions.Less;
@@ -62,8 +63,6 @@ public class Query<TId extends Comparable<TId>, TRow extends HasId<TId>> {
   protected String alias;
 
   protected final List<Condition> conditions = new LinkedList<>();
-
-  protected boolean guaranteedToYieldEmptyResultset = false;
 
   public Query(EasyCrudService<TId, TRow> service) {
     Preconditions.checkArgument(service != null, "service required");
@@ -183,15 +182,16 @@ public class Query<TId extends Comparable<TId>, TRow extends HasId<TId>> {
    * collection is empty before using `in` clause.
    */
   public boolean isGuaranteedToYieldEmptyResultset() {
-    if (guaranteedToYieldEmptyResultset) {
-      return true;
-    }
-
     for (Condition condition : conditions) {
-      if (!(condition instanceof DisjunctionCondition<?, ?> disj)) {
-        continue;
-      }
-      if (disj.queries.stream().allMatch(Query::isGuaranteedToYieldEmptyResultset)) {
+      if (condition instanceof DisjunctionCondition<?, ?> disj
+          && disj.queries.stream().allMatch(Query::isGuaranteedToYieldEmptyResultset)) {
+        return true;
+      } else if (condition instanceof FieldCondition fieldCondition
+          && fieldCondition.getRestriction() instanceof HasEmptyResultSetPrediction predictor
+          && predictor.isPredictsEmptyResult()) {
+        return true;
+      } else if (condition instanceof HasEmptyResultSetPrediction predictor
+          && predictor.isPredictsEmptyResult()) {
         return true;
       }
     }
@@ -493,9 +493,6 @@ public class Query<TId extends Comparable<TId>, TRow extends HasId<TId>> {
       add(fieldName, new Equals(values.iterator().next()));
     } else {
       add(fieldName, new In(values));
-      if (values.isEmpty()) {
-        guaranteedToYieldEmptyResultset = true;
-      }
     }
 
     return this;
