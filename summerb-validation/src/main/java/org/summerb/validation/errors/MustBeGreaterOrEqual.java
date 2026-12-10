@@ -17,11 +17,12 @@ package org.summerb.validation.errors;
 
 import java.io.Serial;
 import org.summerb.validation.ValidationError;
+import org.summerb.validation.ValidationMessageCodes;
 
 public class MustBeGreaterOrEqual extends ValidationError {
   @Serial private static final long serialVersionUID = -1011940103095989459L;
 
-  public static final String MESSAGE_CODE = "validation.mustBe.greaterOrEqual";
+  public static final String MESSAGE_CODE = ValidationMessageCodes.MUST_BE_GREATER_OR_EQUAL;
 
   /**
    * @deprecated used only for serialization

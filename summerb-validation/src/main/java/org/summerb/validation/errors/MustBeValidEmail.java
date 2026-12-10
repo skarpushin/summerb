@@ -17,11 +17,12 @@ package org.summerb.validation.errors;
 
 import java.io.Serial;
 import org.summerb.validation.ValidationError;
+import org.summerb.validation.ValidationMessageCodes;
 
 public class MustBeValidEmail extends ValidationError {
   @Serial private static final long serialVersionUID = -8119415446133607944L;
 
-  public static final String MESSAGE_CODE = "validation.mustBe.emailFormat";
+  public static final String MESSAGE_CODE = ValidationMessageCodes.MUST_BE_EMAIL_FORMAT;
 
   /**
    * @deprecated used only for serialization

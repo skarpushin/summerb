@@ -17,6 +17,7 @@ package org.summerb.validation.errors;
 
 import java.io.Serial;
 import org.summerb.validation.ValidationError;
+import org.summerb.validation.ValidationMessageCodes;
 
 /**
  * This {@link ValidationError} will indicate that record duplication is detected. It could either
@@ -25,7 +26,7 @@ import org.summerb.validation.ValidationError;
 public class DuplicateRecord extends ValidationError {
   @Serial private static final long serialVersionUID = 9024133364770713306L;
 
-  public static final String MESSAGE_CODE = "validation.duplicateRecord";
+  public static final String MESSAGE_CODE = ValidationMessageCodes.DUPLICATE_RECORD;
 
   /**
    * @deprecated used only for serialization

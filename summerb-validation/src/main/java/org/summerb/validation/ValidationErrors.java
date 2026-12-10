@@ -30,18 +30,18 @@ public class ValidationErrors extends ValidationError
   protected List<ValidationError> list;
 
   public ValidationErrors() {
-    super("validationErrors", "validation.error");
+    super("validationErrors", ValidationMessageCodes.VALIDATION_ERROR);
     this.list = new LinkedList<>();
   }
 
   public ValidationErrors(List<ValidationError> errors) {
-    super("validationErrors", "validation.error");
+    super("validationErrors", ValidationMessageCodes.VALIDATION_ERROR);
     Preconditions.checkArgument(errors != null);
     this.list = errors;
   }
 
   public ValidationErrors(String propertyName, List<ValidationError> errors) {
-    super(propertyName, "validation.error");
+    super(propertyName, ValidationMessageCodes.VALIDATION_ERROR);
     Preconditions.checkArgument(errors != null);
     this.list = errors;
   }

@@ -16,13 +16,14 @@
 package org.summerb.stringtemplate.api.validation;
 
 import java.io.Serial;
+import org.summerb.stringtemplate.api.StringTemplateMessageCodes;
 import org.summerb.validation.ValidationError;
 
 public class StringTemplateValidationError extends ValidationError {
   @Serial private static final long serialVersionUID = -7110646530687463433L;
 
   public static final String VALIDATION_MESSAGE_CODE_COMPILATION_ERROR =
-      "validation.stringtemplate.compilationError";
+      StringTemplateMessageCodes.STRINGTEMPLATE_COMPILATION_ERROR;
 
   private Throwable cause;
 

@@ -29,7 +29,7 @@ public class ValidationException extends RuntimeException
     implements HasMessageCode, HasErrorDescriptionObject<ValidationErrors> {
   @Serial private static final long serialVersionUID = -310812271204903287L;
 
-  public static final String MESSAGE_CODE = "validation.error";
+  public static final String MESSAGE_CODE = ValidationMessageCodes.VALIDATION_ERROR;
 
   protected ValidationErrors errors;
 

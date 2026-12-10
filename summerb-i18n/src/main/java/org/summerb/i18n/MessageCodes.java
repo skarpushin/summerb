@@ -15,9 +15,26 @@
  ******************************************************************************/
 package org.summerb.i18n;
 
+/**
+ * This class contains constants for message codes which have translation in the respective message
+ * files summerb-i18n-messages*.properties
+ */
 public abstract class MessageCodes {
-
+  // Common exception translations
   public static final String ERROR_UNEXPECTED = "error.unexpected";
+  public static final String UNKNOWN_HOST_EXCEPTION = "java.net.UnknownHostException";
+  public static final String NULL_POINTER_EXCEPTION = "java.lang.NullPointerException";
+  public static final String MALFORMED_JSON_EXCEPTION =
+      "com.google.gson.stream.MalformedJsonException";
+  public static final String JSON_SYNTAX_EXCEPTION = "com.google.gson.JsonSyntaxException";
+  public static final String NO_CLASS_DEF_FOUND_ERROR = "java.lang.NoClassDefFoundError";
+  public static final String CLASS_NOT_FOUND_EXCEPTION = "java.lang.ClassNotFoundException";
+  public static final String FILE_NOT_FOUND_EXCEPTION = "java.io.FileNotFoundException";
+  public static final String RUNTIME_EXCEPTION = "java.lang.RuntimeException";
 
-  // TBD: Add known message code here
+  // Spring MVC common
+  public static final String MESSAGE_SEVERITY_DANGER = "message.severity.danger";
+  public static final String MESSAGE_SEVERITY_WARNING = "message.severity.warning";
+  public static final String MESSAGE_SEVERITY_INFO = "message.severity.info";
+  public static final String MESSAGE_SEVERITY_SUCCESS = "message.severity.success";
 }

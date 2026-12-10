@@ -24,6 +24,7 @@ import org.summerb.i18n.HasMessageArgsConverters;
 import org.summerb.i18n.HasMessageCode;
 import org.summerb.i18n.MessageArgConverter;
 import org.summerb.i18n.MessageCodeMessageArgConverter;
+import org.summerb.spring.security.SecurityMessageCodes;
 import org.summerb.utils.DtoBase;
 
 /**
@@ -37,8 +38,9 @@ public class NotAuthorizedResult
   @Serial private static final long serialVersionUID = 1122164433294017483L;
 
   public static final String SECURITY_AUTHORIZATION_MISSING_ON_SUBJECT =
-      "security.authorization.missingOnSubject";
-  public static final String SECURITY_AUTHORIZATION_MISSING = "security.authorization.missing";
+      SecurityMessageCodes.SECURITY_AUTHORIZATION_MISSING_ON_SUBJECT;
+  public static final String SECURITY_AUTHORIZATION_MISSING =
+      SecurityMessageCodes.SECURITY_AUTHORIZATION_MISSING;
 
   private static final MessageArgConverter[] messageArgsConverters =
       new MessageArgConverter[] {null, MessageCodeMessageArgConverter.INSTANCE, null};

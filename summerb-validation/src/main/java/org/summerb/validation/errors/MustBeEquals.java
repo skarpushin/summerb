@@ -20,11 +20,12 @@ import org.summerb.i18n.HasMessageArgsConverters;
 import org.summerb.i18n.MessageArgConverter;
 import org.summerb.i18n.MessageCodeMessageArgConverter;
 import org.summerb.validation.ValidationError;
+import org.summerb.validation.ValidationMessageCodes;
 
 public class MustBeEquals extends ValidationError implements HasMessageArgsConverters {
   @Serial private static final long serialVersionUID = 1269537536170054395L;
 
-  public static final String MESSAGE_CODE = "validation.mustBe.equalsToEachOther";
+  public static final String MESSAGE_CODE = ValidationMessageCodes.MUST_BE_EQUALS_TO_EACH_OTHER;
 
   /**
    * @deprecated used only for serialization

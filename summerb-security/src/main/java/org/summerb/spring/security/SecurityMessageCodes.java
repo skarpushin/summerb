@@ -16,11 +16,12 @@
 package org.summerb.spring.security;
 
 /**
- * List of message codes used on server side
+ * This class contains constants for message codes which have translation in the respective message
+ * files summerb-security-messages*.properties
  *
  * @author skarpushin
  */
-public class SecurityMessageCodes {
+public abstract class SecurityMessageCodes {
   public static final String FAILED_TO_ACTIVATE_REGISTRATION =
       "security.failedToActivateRegistration";
   public static final String ALREADY_ACTIVATED = "security.alreadyActivated";
@@ -49,4 +50,8 @@ public class SecurityMessageCodes {
 
   public static final String NEW_PASSWORD = "term.newPassword";
   public static final String NEW_PASSWORD_AGAIN = "term.newPasswordAgain";
+
+  public static final String SECURITY_AUTHORIZATION_MISSING = "security.authorization.missing";
+  public static final String SECURITY_AUTHORIZATION_MISSING_ON_SUBJECT =
+      "security.authorization.missingOnSubject";
 }

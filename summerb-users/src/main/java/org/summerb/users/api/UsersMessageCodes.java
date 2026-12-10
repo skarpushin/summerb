@@ -15,15 +15,34 @@
  ******************************************************************************/
 package org.summerb.users.api;
 
-import org.summerb.security.api.dto.NotAuthorizedResult;
+import org.summerb.spring.security.SecurityMessageCodes;
 
+/**
+ * This class contains constants for message codes which have translation in the respective message
+ * files summerb-users-messages*.properties
+ *
+ * @author skarpushin
+ */
 public abstract class UsersMessageCodes {
 
+  /**
+   * @deprecated Use {@link org.summerb.spring.security.SecurityMessageCodes} instead
+   */
   @Deprecated
   public static final String SECURITY_AUTHORIZATION_MISSING =
-      NotAuthorizedResult.SECURITY_AUTHORIZATION_MISSING;
+      SecurityMessageCodes.SECURITY_AUTHORIZATION_MISSING;
 
+  /**
+   * @deprecated Use {@link org.summerb.spring.security.SecurityMessageCodes} instead
+   */
   @Deprecated
   public static final String SECURITY_AUTHORIZATION_MISSING_ON_SUBJECT =
-      NotAuthorizedResult.SECURITY_AUTHORIZATION_MISSING_ON_SUBJECT;
+      SecurityMessageCodes.SECURITY_AUTHORIZATION_MISSING_ON_SUBJECT;
+
+  public static final String EXCEPTION_AUTH_TOKEN_NOT_FOUND = "exception.authToken.notFound";
+  public static final String ERROR_LOGIN_INVALID_PASSWORD = "error.login.invalidPassword";
+  public static final String ERROR_LOGIN_USER_NOT_FOUND = "error.login.userNotFound";
+  public static final String ERROR_AUTHENTICATED_USER_EXPECTED = "error.authenticatedUserExpected";
+  public static final String USER_SERVICE_UNEXPECTED_EXCEPTION = "userService.unexpectedException";
+  public static final String DUPLICATE_USER = "duplicate.user";
 }

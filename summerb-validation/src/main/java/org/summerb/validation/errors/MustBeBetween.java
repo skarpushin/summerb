@@ -19,11 +19,12 @@ import com.google.common.collect.BoundType;
 import com.google.common.collect.Range;
 import java.io.Serial;
 import org.summerb.validation.ValidationError;
+import org.summerb.validation.ValidationMessageCodes;
 
 public class MustBeBetween extends ValidationError {
   @Serial private static final long serialVersionUID = 1159149569870010322L;
 
-  public static final String MESSAGE_CODE = "validation.mustBe.between";
+  public static final String MESSAGE_CODE = ValidationMessageCodes.MUST_BE_BETWEEN;
 
   /**
    * @deprecated used only for serialization

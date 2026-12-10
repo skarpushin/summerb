@@ -18,6 +18,7 @@ package org.summerb.validation.errors;
 import java.io.Serial;
 import org.summerb.validation.ValidationContext;
 import org.summerb.validation.ValidationError;
+import org.summerb.validation.ValidationMessageCodes;
 
 /**
  * There is no method in {@link ValidationContext} that checks for this error. You can add this
@@ -28,7 +29,7 @@ import org.summerb.validation.ValidationError;
 public class MustNotHaveDuplicateName extends ValidationError {
   @Serial private static final long serialVersionUID = -537217996301287218L;
 
-  public static final String MESSAGE_CODE = "validation.mustNot.haveDuplicateName";
+  public static final String MESSAGE_CODE = ValidationMessageCodes.MUST_NOT_HAVE_DUPLICATE_NAME;
 
   /**
    * @deprecated used only for serialization
